@@ -2,41 +2,41 @@
  "mode": "dasar",
  "metode": "dnbr-median-bergulir-v5",
  "hotspot": true,
- "piksel_cerah_persen": 94.6,
+ "piksel_cerah_persen": 10.7,
  "koreksi_musiman_dnbr": {
-  "rumput": 0.0164,
-  "hutan/semak": 0.0031
+  "rumput": -0.0052,
+  "hutan/semak": -0.0387
  },
  "kandidat_baru_ha": 0.0,
  "kandidat_gugur_ha": 0.0,
  "kandidat_menunggu_ha": 0.0,
- "tanpa_hotspot_diabaikan_ha": 835.5,
- "bekas_terbakar_baru_ha": 1270.2,
- "bekas_terbakar_musim_ha": 28424.0,
+ "tanpa_hotspot_diabaikan_ha": 35.6,
+ "bekas_terbakar_baru_ha": 78.8,
+ "bekas_terbakar_musim_ha": 28502.8,
  "baru_per_kelompok_ha": {
-  "rumput": 2796.1,
-  "hutan/semak": 868.3
+  "rumput": 97.8,
+  "hutan/semak": 23.7
  },
  "baru_elevasi_persentil_m": [
-  73,
-  533,
-  2162
+  81,
+  151,
+  354
  ],
  "luas_fuel_ha": {
-  "30": 2174.7,
-  "31": 20692.3,
-  "32": 18726.0,
-  "33": 6020.9,
+  "30": 2173.6,
+  "31": 20642.2,
+  "32": 18699.8,
+  "33": 6020.4,
   "91": 192.3,
   "93": 4009.4,
   "98": 32878.9,
-  "99": 29949.5,
+  "99": 30028.3,
   "142": 0.3,
-  "161": 20115.6,
-  "186": 47640.0
+  "161": 20117.3,
+  "186": 47637.5
  },
- "baru_sejak": "2026-11-11",
- "tanggal": "2026-11-15",
+ "baru_sejak": "2026-11-15",
+ "tanggal": "2026-11-25",
  "citra": [
   "S2C_MSIL2A_20261030T020811_R103_T50MPS_20261030T060807",
   "S2C_MSIL2A_20261030T020811_R103_T50MNS_20261030T060807",
@@ -57,10 +57,14 @@
   "S2B_MSIL2A_20261114T022329_R103_T50MPS_20261114T050406",
   "S2B_MSIL2A_20261114T022329_R103_T50MNS_20261114T050406",
   "S2B_MSIL2A_20261114T022329_R103_T50LPR_20261114T050406",
-  "S2B_MSIL2A_20261114T022329_R103_T50LNR_20261114T050406"
+  "S2B_MSIL2A_20261114T022329_R103_T50LNR_20261114T050406",
+  "S2B_MSIL2A_20261124T022329_R103_T50MPS_20261124T050712",
+  "S2B_MSIL2A_20261124T022329_R103_T50MNS_20261124T050712",
+  "S2B_MSIL2A_20261124T022329_R103_T50LPR_20261124T050712",
+  "S2B_MSIL2A_20261124T022329_R103_T50LNR_20261124T050712"
  ],
  "awal_musim": "2026-06-01",
- "lcp": "tambora_20261115_10m.lcp",
+ "lcp": "tambora_20261125_10m.lcp",
  "jendela": [
   {
    "jendela": "2026-06-01/2026-06-22",
@@ -154,23 +158,36 @@
    "validasi_9sep_persen": 85.2
   },
   {
-   "jendela": "2026-10-26/2026-11-15",
+   "jendela": "2026-10-26/2026-11-16",
    "citra": 20,
-   "baru_ha": 3664.5,
+   "baru_ha": 3621.8,
    "koreksi": {
     "rumput": 0.0164,
     "hutan/semak": 0.0031
    },
    "kandidat_baru_ha": 0.0,
    "kandidat_gugur_ha": 0.0,
-   "tanpa_hotspot_diabaikan_ha": 835.5,
+   "tanpa_hotspot_diabaikan_ha": 878.2,
+   "validasi_9sep_persen": 85.2
+  },
+  {
+   "jendela": "2026-11-16/2026-11-25",
+   "citra": 4,
+   "baru_ha": 121.5,
+   "koreksi": {
+    "rumput": -0.0052,
+    "hutan/semak": -0.0387
+   },
+   "kandidat_baru_ha": 0.0,
+   "kandidat_gugur_ha": 0.0,
+   "tanpa_hotspot_diabaikan_ha": 35.6,
    "validasi_9sep_persen": 85.2
   }
  ],
  "skema": "jendela-tetap",
- "status_jendela": "2026-10-26",
+ "status_jendela": "2026-11-16",
  "jadwal": "tiap ada citra Sentinel-2 baru (dicek 2x sehari)",
- "citra_terakhir": "2026-11-14T02:23:29.024000Z",
+ "citra_terakhir": "2026-11-24T02:23:29.024000Z",
  "kawasan": {
   "resort": [
    {
@@ -203,11 +220,11 @@
     },
     "sisa": {
      "30": 200.0,
-     "31": 1867.9,
-     "32": 1309.4,
-     "33": 494.5
+     "31": 1864.5,
+     "32": 1301.7,
+     "33": 492.8
     },
-    "terbakar_musim_ha": 3066.0
+    "terbakar_musim_ha": 3091.7
    },
    {
     "nama": "Resort Kawinda Toi",
@@ -292,11 +309,11 @@
    },
    "sisa": {
     "30": 1303.4,
-    "31": 11592.5,
-    "32": 12348.8,
-    "33": 4100.9
+    "31": 11589.1,
+    "32": 12341.1,
+    "33": 4099.2
    },
-   "terbakar_musim_ha": 17261.9
+   "terbakar_musim_ha": 17287.6
   }
  }
 }
