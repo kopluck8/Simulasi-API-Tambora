@@ -89,6 +89,7 @@ model_cuaca = "best_match"
 [kawasan]
 resort = "docs/data/batas_resort.geojson"   # statistik sisa K1-K4 per resort di dashboard (poligon WGS84)
 tn = "docs/data/batas_tn.geojson"           # batas kawasan untuk luas areal terbakar di dalam kawasan
+zonasi = "docs/data/zonasi.geojson"         # zonasi TN (dari SMART_Report_generator): rekap areal terbakar per zona
 zona_luar_tn_m = 1500                        # pemodelan terbalik: kejadian di luar TN hanya dihitung bila titik panas atau
                                              # areal terbakarnya <= 1,5 km dari batas TN (permintaan Deo, 3 Nov 2026)
 
@@ -98,3 +99,5 @@ mode = "gabung"               # "gabung": semua delineasi sejak awal musim digab
                               # "terbaru": file tanggal terakhir dianggap seluruh areal terbakar musim ini (koreksi ikut terpakai)
 awal_musim = "02-20"          # awal musim kebakaran (kebakaran pertama 2026 tercatat 20 Feb); delineasi sebelum tanggal ini diabaikan
 luas_min_ha = 0.01            # potongan poligon lebih kecil dari ini tidak digambar di peta
+tahunan = "data/delineasi_tahunan"   # rekap areal terbakar tahun-tahun sebelumnya (zip SHP per tahun, tahun di nama file,
+                                     # mis. 2023_Karhut.zip); ikut rekap per tahun, peta terbakar berulang, dan Mesin Data

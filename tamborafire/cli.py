@@ -559,8 +559,10 @@ def cmd_unggah(args, cfg):
 
 
 def cmd_areal_terbakar(args, cfg):
-    """Delineasi manual areal terbakar di Drive -> docs/status/areal_terbakar.json + docs/data/areal_terbakar.geojson."""
+    """Delineasi manual areal terbakar di Drive -> docs/status/areal_terbakar.json + docs/data/areal_terbakar.geojson,
+    ditambah rekap tahun-tahun sebelumnya dari folder repo [delineasi] tahunan (data/delineasi_tahunan)."""
     from . import delineasi as D
+    from . import karhut_tahunan as KT
     k = cfg.get("delineasi", {})
     lama = {}
     if os.path.exists(args.status):
@@ -572,6 +574,10 @@ def cmd_areal_terbakar(args, cfg):
     mmdd = k.get("awal_musim", cfg["mingguan"]["awal_musim"])
     mode = k.get("mode", "gabung")
     luas_min = float(k.get("luas_min_ha", 0.01))
+    tn_path = _rel(cfg["kawasan"].get("tn", "docs/data/batas_tn.geojson"))
+    res_path = _rel(cfg["kawasan"]["resort"])
+    folder_th = _rel(args.tahunan or k.get("tahunan", "data/delineasi_tahunan"))
+    zon_path = _rel(cfg["kawasan"]["zonasi"]) if cfg["kawasan"].get("zonasi") else None
     if args.lokal:
         sets, sidik = D.kumpulan_lokal(args.lokal), None
     else:
@@ -579,26 +585,69 @@ def cmd_areal_terbakar(args, cfg):
         drive = Drive()
         fid = drive.path(cfg["drive"].get("delineasi", "delineasi"), cfg["drive"]["folder_id"])
         files = D.daftar_drive(drive, fid)
-        sidik = D.sidik(files, f"{mmdd}|{mode}|{luas_min}|bidang")   # '|bidang': keluaran per bidang (Nov 2026)
+        # '|bidang': keluaran per bidang (Nov 2026); 'th:': isi folder rekap tahunan dan batas kawasan/resort
+        sidik = D.sidik(files, f"{mmdd}|{mode}|{luas_min}|bidang|th:{KT.sidik(folder_th, res_path, tn_path, zon_path)}")
         print(f"folder delineasi: {len(files)} file, sidik {sidik}")
         if sidik == lama.get("sidik") and not args.paksa:
-            print("Tidak ada perubahan di folder delineasi.")
+            print("Tidak ada perubahan di folder delineasi, rekap tahunan, maupun batas kawasan.")
             return
         import shutil
         shutil.rmtree(kerja, ignore_errors=True)
         sets = D.unduh_drive(drive, files, kerja)
-    hasil, gj = D.olah(sets, _rel(cfg["kawasan"].get("tn", "docs/data/batas_tn.geojson")), _rel(cfg["kawasan"]["resort"]),
-                       mmdd, mode, luas_min)
-    gb = D.bidang(sets, _rel(cfg["kawasan"].get("tn", "docs/data/batas_tn.geojson")), _rel(cfg["kawasan"]["resort"]), mmdd, mode)
+    hasil, gj = D.olah(sets, tn_path, res_path, mmdd, mode, luas_min)
+    gb, baris = D.bidang(sets, tn_path, res_path, mmdd, mode, baris=True)
+    n_musim = len(gb["features"])
+    musim = int(hasil["awal_musim"][:4]) if hasil.get("awal_musim") else None
+    hasil, gb = KT.tambah(hasil, gb, tn_path, res_path, folder_th, KT.dari_bidang(baris, musim) if musim else None, musim,
+                          tahunan_path=_rel(args.tahunan_geojson), frekuensi_path=_rel(args.frekuensi), zonasi_path=zon_path,
+                          root=ROOT)
     hasil.update(sidik=sidik, diperbarui=dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
-                 bidang=len(gb["features"]), bidang_file=os.path.relpath(_rel(args.bidang), ROOT))
+                 bidang=n_musim, bidang_historis=len(gb["features"]) - n_musim,
+                 bidang_file=os.path.relpath(_rel(args.bidang), ROOT))
     D.tulis(hasil, gj, args.status, args.geojson)
     with open(args.bidang, "w", encoding="utf-8") as f:
         json.dump(gb, f, ensure_ascii=False, separators=(",", ":"))
-    for p in hasil["peringatan"]:
+    for p in hasil["peringatan"] + hasil["tahunan"].get("peringatan", []):
         print("peringatan:", p)
     print(f"{hasil['jumlah_delineasi']} tanggal delineasi, terbakar di kawasan {hasil['terbakar_ha']} ha "
-          f"(terakhir {hasil['tanggal']}), {len(gj['features'])} poligon, {len(gb['features'])} bidang -> {args.status}, {args.geojson}, {args.bidang}")
+          f"(terakhir {hasil['tanggal']}), {len(gj['features'])} poligon, {n_musim} bidang musim ini + "
+          f"{hasil['bidang_historis']} bidang tahun sebelumnya -> {args.status}, {args.geojson}, {args.bidang}")
+    _cetak_tahunan(hasil)
+
+
+def _cetak_tahunan(hasil):
+    for r in hasil.get("per_tahun", []):
+        print(f"  {r['tahun']}: {r['terbakar_ha']} ha di kawasan ({r['persen_kawasan']}%), {r['jumlah_bidang']} bidang"
+              + (f", {r['pernah_terbakar_sebelumnya_ha']} ha pernah terbakar sebelumnya" if "pernah_terbakar_sebelumnya_ha" in r else ""))
+    b = hasil.get("berulang")
+    if b:
+        print(f"  {b['tahun'][0]}–{b['tahun'][-1]}: pernah terbakar {b['pernah_ha']} ha ({b['persen_kawasan_pernah']}% kawasan); "
+              + ", ".join(f"{x['kali']}x {x['ha']} ha" for x in b["kelas"]))
+
+
+def cmd_karhut_tahunan(args, cfg):
+    """Perbarui rekap tahun-tahun sebelumnya tanpa membaca Drive: memakai status dan bidang musim berjalan yang ada."""
+    from . import karhut_tahunan as KT
+    if not os.path.exists(args.status):
+        sys.exit(f"{args.status} belum ada; jalankan `tambora areal-terbakar` dulu")
+    hasil = json.load(open(args.status, encoding="utf-8"))
+    gb = json.load(open(args.bidang, encoding="utf-8")) if os.path.exists(args.bidang) else dict(type="FeatureCollection", features=[])
+    musim = int(str(hasil.get("awal_musim") or "0")[:4]) or None
+    k = cfg.get("delineasi", {})
+    tn_path = _rel(cfg["kawasan"].get("tn", "docs/data/batas_tn.geojson"))
+    res_path = _rel(cfg["kawasan"]["resort"])
+    zon_path = _rel(cfg["kawasan"]["zonasi"]) if cfg["kawasan"].get("zonasi") else None
+    hasil, gb = KT.tambah(hasil, gb, tn_path, res_path, _rel(args.tahunan or k.get("tahunan", "data/delineasi_tahunan")),
+                          KT.bidang_musim(args.bidang, musim), musim, tahunan_path=_rel(args.tahunan_geojson),
+                          frekuensi_path=_rel(args.frekuensi), zonasi_path=zon_path, root=ROOT)
+    hasil["bidang_historis"] = sum(1 for f in gb["features"] if (f.get("properties") or {}).get("historis"))
+    with open(args.status, "w", encoding="utf-8") as f:
+        json.dump(hasil, f, ensure_ascii=False, indent=1)
+    with open(args.bidang, "w", encoding="utf-8") as f:
+        json.dump(gb, f, ensure_ascii=False, separators=(",", ":"))
+    for p in hasil["tahunan"].get("peringatan", []):
+        print("peringatan:", p)
+    _cetak_tahunan(hasil)
 
 
 def _token_repo():
@@ -872,7 +921,18 @@ def main(argv=None):
     q.add_argument("--kerja", default="kerja")
     q.add_argument("--lokal", help="uji: baca folder lokal, bukan Drive")
     q.add_argument("--paksa", action="store_true", help="olah ulang walau isi folder Drive tidak berubah")
+    q.add_argument("--tahunan", help="folder rekap tahunan (bawaan: [delineasi] tahunan = data/delineasi_tahunan)")
+    q.add_argument("--tahunan-geojson", default="docs/data/areal_terbakar_tahunan.geojson")
+    q.add_argument("--frekuensi", default="docs/data/areal_terbakar_frekuensi.geojson")
     q.set_defaults(f=cmd_areal_terbakar)
+
+    q = sp.add_parser("karhut-tahunan", help="perbarui rekap tahun-tahun sebelumnya (data/delineasi_tahunan) tanpa Drive")
+    q.add_argument("--status", default="docs/status/areal_terbakar.json")
+    q.add_argument("--bidang", default="docs/data/areal_terbakar_bidang.geojson")
+    q.add_argument("--tahunan", help="folder rekap tahunan (bawaan: [delineasi] tahunan = data/delineasi_tahunan)")
+    q.add_argument("--tahunan-geojson", default="docs/data/areal_terbakar_tahunan.geojson")
+    q.add_argument("--frekuensi", default="docs/data/areal_terbakar_frekuensi.geojson")
+    q.set_defaults(f=cmd_karhut_tahunan)
 
     q = sp.add_parser("terbitkan-3d", help="simpan data3d.bin.gz ke cabang hasil-3d (tab 3D halaman simulasi)")
     q.add_argument("file"), q.add_argument("--id", required=True)

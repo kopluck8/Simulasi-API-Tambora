@@ -39,9 +39,9 @@ def _geojson(path, kotak):
 
 
 def test_gabung_tidak_menghitung_dua_kali(tmp_path):
-    # Dua delineasi tumpang tindih di Resort Doro Ncanga (kotak derajat, WGS84)
-    _geojson(tmp_path / "2026-09-01.geojson", (118.000, -8.360, 118.010, -8.350))
-    _geojson(tmp_path / "2026-09-06.geojson", (118.005, -8.360, 118.015, -8.350))   # setengahnya sudah ada
+    # Dua delineasi tumpang tindih di Resort Doroncanga (kotak derajat, WGS84; batas 7 resort kajian 2026)
+    _geojson(tmp_path / "2026-09-01.geojson", (117.975, -8.335, 117.985, -8.325))
+    _geojson(tmp_path / "2026-09-06.geojson", (117.980, -8.335, 117.990, -8.325))   # setengahnya sudah ada
     with zipfile.ZipFile(tmp_path / "Delineasi 9 Sep 2026.zip", "w") as z:            # SHP UTM dengan .prj
         for e in (".shp", ".shx", ".dbf", ".prj"):
             z.write(CONTOH + e, "piong" + e)
@@ -52,8 +52,9 @@ def test_gabung_tidak_menghitung_dua_kali(tmp_path):
     assert r[2]["baru_ha"] == pytest.approx(364.6, abs=0.5)                            # LUAS_HA di DBF contoh
     assert hasil["terbakar_ha"] == pytest.approx(sum(x["baru_ha"] for x in r), abs=0.2)
     per = {x["nama"]: x["terbakar_ha"] for x in hasil["resort"]}
-    assert per["Resort Doro Ncanga"] == pytest.approx(r[0]["baru_ha"] * 1.5, rel=0.02)
-    assert per["Resort Piong"] == pytest.approx(364.6, abs=0.5)
+    assert per["Resort Doroncanga"] == pytest.approx(r[0]["baru_ha"] * 1.5, rel=0.02)
+    assert len(hasil["resort"]) == 7
+    assert per["Resort Oi Katupa"] == pytest.approx(364.6, abs=0.5)    # api 9 Sep dekat desa Piong: Resort Oi Katupa (batas 2026)
     assert {f["properties"]["tanggal"] for f in gj["features"]} == {"2026-09-01", "2026-09-06", "2026-09-09"}
     lon, lat = gj["features"][0]["geometry"]["coordinates"][0][0]
     assert 117.5 < lon < 118.5 and -8.6 < lat < -8.0

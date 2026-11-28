@@ -89,12 +89,16 @@ function muat() {
     $('asInfo').innerHTML = infoData();
   });
 }
-/* areal terbakar: bidang delineasi apa adanya (luas sendiri), atau delineasi gabungan bila belum ada */
+/* areal terbakar: bidang delineasi apa adanya (luas sendiri), atau delineasi gabungan bila belum ada.
+   File bidang juga memuat bidang rekap tahun-tahun sebelumnya (historis: true); tab ini hanya memakai musim berjalan. */
+function milikMusim(f) { return !(f.properties || {}).historis; }
 function muatAreal() {
   const ambil = (u) => fetch(u).then((r) => r.ok ? r.json() : null).catch(() => null);
-  return ambil('data/areal_terbakar_bidang.geojson').then((b) => (b && (b.features || []).length)
-    ? { bidang: true, data: b }
-    : ambil('data/areal_terbakar.geojson').then((d) => d ? { bidang: false, data: d } : null));
+  return ambil('data/areal_terbakar_bidang.geojson').then((b) => {
+    const fs = b ? (b.features || []).filter(milikMusim) : [];
+    return fs.length ? { bidang: true, data: Object.assign({}, b, { features: fs }) }
+      : ambil('data/areal_terbakar.geojson').then((d) => d ? { bidang: false, data: d } : null);
+  });
 }
 function infoData() {
   const d = ST.data || {}, th = d.titik_panas || {}, r = th.rentang_wita || [];

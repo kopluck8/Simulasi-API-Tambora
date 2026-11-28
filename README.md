@@ -128,6 +128,20 @@ rekaman asli (bidang yang dikirim ulang di file lebih baru dikenali dari IoU ≥
 [peta areal terbakar](https://kopluck8.github.io/Simulasi-API-Tambora/peta_terbakar.html) dan di dashboard Satu Data Tambora.
 Panduan: [docs/PANDUAN_DELINEASI.md](docs/PANDUAN_DELINEASI.md). Uji tanpa Drive: `tambora areal-terbakar --lokal folder_shp`.
 
+**Tahun-tahun sebelumnya** (rekap tahunan 2023–2025) disimpan di repo, folder `data/delineasi_tahunan/` (satu zip SHP per
+tahun, tahun di nama file, mis. `2023_Karhut.zip`; `[delineasi] tahunan` di config). Tiap kali rekap diolah, bidangnya ikut
+ditulis di `areal_terbakar_bidang.geojson` (`id` `2023-B001`, `historis: true`, `tahun`, `bulan`, `zona`; tanggal = akhir bulan
+terbakar, atau 31 Desember bila bulannya tidak tercatat), sehingga terbaca Mesin Data Satu Data Tambora sebagai baris
+Rekap Kejadian Kebakaran Hutan. Rekap per tahun (per resort, per bulan, per zona dari peta zonasi `docs/data/zonasi.geojson`)
+ada di `per_tahun` pada `areal_terbakar.json`; tempat yang terbakar berulang (tumpang susun vektor semua tahun) di `berulang`
+dan `docs/data/areal_terbakar_frekuensi.geojson`; gabungan per tahun dan resort di `docs/data/areal_terbakar_tahunan.geojson`.
+Pemodelan terbalik dan peta musim berjalan hanya memakai bidang musim berjalan. Menambah tahun: taruh zip-nya di folder itu dan
+commit; workflow areal terbakar mengolah ulang sendiri. Tanpa Drive: `tambora karhut-tahunan`.
+
+Batas resort (`docs/data/batas_resort.geojson`) memakai **7 resort hasil Kajian Wilayah Resor 2026**, sama dengan Satu Data
+Tambora (`data/resor/batas_resor_2026.geojson`). Dibanding batas lama 6 resort: Resort Doro Ncanga dibagi menjadi Doro Tabe,
+Doroncanga, dan sebagian Doropeti; bagian utara Resort Piong lama (sekitar desa Piong, ±2.900 ha) kini masuk Resort Oi Katupa.
+
 ## Simulasi dari GitHub (tanpa PC)
 
 Paling mudah lewat **dashboard** `https://kopluck8.github.io/Simulasi-API-Tambora/` tab **Simulasi**: klik titik api, isi tanggal dan jam kejadian (bawaan: jam sekarang; cuaca per jam dan .wxs dibuat otomatis untuk titik itu), pilih FARSITE/MTT dan metode api tajuk (Finney 1998 / Scott-Reinhardt 2001), jalankan, lalu lihat dan unduh hasilnya. Penyiapan sekali (token GitHub di Apps Script): [docs/PANDUAN_HALAMAN_SIMULASI.md](docs/PANDUAN_HALAMAN_SIMULASI.md).
@@ -184,6 +198,7 @@ Di PC: `tambora asal-api --lcp landscape_10m.lcp --tanpa-firms` (perlu internet 
 | `tamborafire/drive.py` | Google Drive (OAuth / service account) |
 | `tamborafire/tiga_d.py`, `docs/assets/tiga_d.js` | data dan tampilan tab Simulasi 3D |
 | `tamborafire/delineasi.py` | delineasi manual areal terbakar dari Drive → rekap per resort + GeoJSON (`docs/peta_terbakar.html`) |
+| `tamborafire/karhut_tahunan.py` | rekap tahun-tahun sebelumnya (`data/delineasi_tahunan/`), per tahun/resort/bulan/zona, terbakar berulang |
 | `tamborafire/asal.py`, `docs/assets/asal.js` | pemodelan terbalik titik asal dan jam mulai api, tab Asal Api |
 | `tamborafire/lcp.py` | baca/tulis .lcp (header 7316 byte) |
 | `tests/` | uji terhadap angka flammap.dll dan bekas terbakar 9 Sep |

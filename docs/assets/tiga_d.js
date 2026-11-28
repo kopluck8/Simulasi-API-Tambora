@@ -552,7 +552,7 @@ function tampalkan(koord, warna, lebar, putus) {
 }
 function cincin(g) { return g.type === 'Polygon' ? g.coordinates : g.type === 'MultiPolygon' ? g.coordinates.flat() : g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : []; }
 const GAYA_JALUR = { 'Jalur Patroli': '#ff6d00', 'Jalur Eksplorasi': '#d500f9', 'Jalur Pendakian': '#00b0ff', 'Jalan Lain': '#ffeb3b' };
-const WARNA_RESORT = { 1: '#ff7043', 2: '#ffca28', 3: '#26c6da', 4: '#ab47bc', 5: '#66bb6a', 6: '#ec407a' };
+const WARNA_RESORT = { 1: '#ff7043', 2: '#ffca28', 3: '#26c6da', 4: '#ab47bc', 5: '#66bb6a', 6: '#ec407a', 7: '#d4e157' };
 function bangunVektor() {
   if (!grupVektor) return;
   grupVektor.children.slice().forEach((c) => kosongkan(c));

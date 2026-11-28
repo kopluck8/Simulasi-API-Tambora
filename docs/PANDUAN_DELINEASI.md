@@ -51,6 +51,25 @@ tanggal dan resort, untuk rekap luas), dan [`docs/data/areal_terbakar_bidang.geo
 (bidang apa adanya dengan atribut asli dan FID rekaman SHP, bisa dibuka di QGIS/ArcGIS). Waktu terbakar tiap bidang
 bisa diunduh sebagai GeoJSON/CSV dari tab Asal Api.
 
+## Rekap tahun-tahun sebelumnya
+
+Areal terbakar tahun yang sudah lewat (rekap tahunan, satu SHP per tahun) **tidak** ditaruh di folder Drive `delineasi`,
+karena folder itu khusus musim berjalan. Simpan zip SHP-nya di repo, folder
+[`data/delineasi_tahunan/`](../data/delineasi_tahunan), dengan tahun di nama file (`2023_Karhut.zip`, `2024_Karhut.zip`, ...).
+Isi zip sama seperti delineasi biasa (.shp, .shx, .dbf, .prj). Kolom yang dibaca bila ada:
+
+| Kolom | Dipakai untuk |
+|---|---|
+| `Bulan` (nama atau angka) atau `Tanggal` | bulan terbakar; rekap 2023 memakai kode bidang `R<resort>BA<yy><mm>...` |
+| `Zonasi`/`Zona` (ZI, Zri, ZP, Zona Rimba, ...) | zona bidang; bila kosong diambil dari peta zonasi |
+| `Grid`, `lokasi` | ikut ke Rekap Kejadian Kebakaran Hutan (Satu Data) |
+
+Resort selalu ditentukan dari letak bidang pada batas 7 resort, bukan dari kolom `Resort` di SHP. Setelah zip di-commit,
+workflow areal terbakar mengolah ulang dalam satu jam. Hasilnya: pilihan tahun dan tampilan **Terbakar berulang** di
+[peta areal terbakar](peta_terbakar.html), `per_tahun` dan `berulang` di rekap JSON, bidang tahun itu di file bidang
+(dengan `historis: true`), serta [`areal_terbakar_tahunan.geojson`](data/areal_terbakar_tahunan.geojson) dan
+[`areal_terbakar_frekuensi.geojson`](data/areal_terbakar_frekuensi.geojson).
+
 Selama folder masih kosong, dashboard menampilkan estimasi Sentinel-2 seperti sebelumnya.
 
 ## Kalau angka tidak berubah

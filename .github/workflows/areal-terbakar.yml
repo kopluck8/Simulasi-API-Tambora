@@ -1,8 +1,9 @@
 name: Areal terbakar (delineasi manual)
 
-# Membaca SHP delineasi manual di folder Drive "delineasi" (di dalam folder Simulasi API Tambora),
-# lalu memperbarui docs/status/areal_terbakar.json (rekap) dan docs/data/areal_terbakar.geojson (peta).
-# Dicek setiap jam; hanya mengolah dan meng-commit bila isi folder berubah.
+# Membaca SHP delineasi manual di folder Drive "delineasi" (di dalam folder Simulasi API Tambora) dan rekap tahun-tahun
+# sebelumnya di repo (data/delineasi_tahunan), lalu memperbarui docs/status/areal_terbakar.json (rekap), GeoJSON peta
+# (musim ini, per bidang semua tahun, per tahun, terbakar berulang).
+# Dicek setiap jam; hanya mengolah dan meng-commit bila isi folder, rekap tahunan, atau batas kawasan berubah.
 # Jalankan manual dari tab Actions untuk memperbarui saat itu juga.
 on:
   schedule:
@@ -46,7 +47,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in docs/status/areal_terbakar.json docs/data/areal_terbakar.geojson docs/data/areal_terbakar_bidang.geojson; do
+          for f in docs/status/areal_terbakar.json docs/data/areal_terbakar.geojson docs/data/areal_terbakar_bidang.geojson \
+                   docs/data/areal_terbakar_tahunan.geojson docs/data/areal_terbakar_frekuensi.geojson; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           if git diff --cached --quiet; then echo "Tidak ada perubahan."; exit 0; fi

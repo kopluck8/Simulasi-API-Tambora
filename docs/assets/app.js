@@ -281,7 +281,7 @@ function lokasi(lat, lon) {
 
 /* ---------- peta ---------- */
 var peta = null, kontrol = null, penanda = null, kotakAA = null, lapisHasil = null, legendaWaktu = null;
-var WARNA_RESORT = { 1: '#ff7043', 2: '#ffca28', 3: '#26c6da', 4: '#ab47bc', 5: '#66bb6a', 6: '#ec407a' };
+var WARNA_RESORT = { 1: '#ff7043', 2: '#ffca28', 3: '#26c6da', 4: '#ab47bc', 5: '#66bb6a', 6: '#ec407a', 7: '#d4e157' };
 var GAYA_JALUR = {
   'Jalur Patroli': { color: '#ff6d00', weight: 2.4 },
   'Jalur Eksplorasi': { color: '#d500f9', weight: 2 },

@@ -400,10 +400,23 @@ def waktu_shp(asli, tahun_default=None, tol_bulan_hari=3, tol_tanggal_hari=5):
                 akhir=akhir + dt.timedelta(days=tol_bulan_hari))
 
 
-def areal_terbakar(grid, delineasi, tn_mask=None, s2_tif=None, bidang=None, log=print):
+def milik_musim(p, musim=None):
+    """Fitur bidang areal terbakar milik musim ini? musim None = musim berjalan (bukan bidang rekap tahunan/historis);
+    selain itu tahun fitur (properti tahun, atau tahun tanggalnya) = musim."""
+    if musim is None:
+        return not p.get("historis")
+    try:
+        return int(p.get("tahun") or str(p.get("tanggal") or "")[:4]) == int(musim)
+    except (TypeError, ValueError):
+        return False
+
+
+def areal_terbakar(grid, delineasi, tn_mask=None, s2_tif=None, bidang=None, musim=None, log=print):
     """Maska terbakar dan satuan areal. Satuan = bidang delineasi apa adanya bila file bidang ada (bidang yang
     bersebelahan tetap terpisah karena bisa terbakar pada bulan berbeda), lalu komponen terhubung sisanya
     (delineasi tanpa file bidang, bekas terbakar Sentinel-2 di luar kawasan TN).
+    File bidang berisi juga bidang rekap tahun-tahun sebelumnya (historis); hanya bidang musim `musim` yang dipakai
+    (None = musim berjalan).
     Mengembalikan (maska, info, satuan) dengan satuan = dict(lab, n_bidang, n, props, geom (UTM), shp (waktu terbakar
     yang dicatat di atribut SHP per bidang, lihat waktu_shp), jendela (jam sejak 2000 untuk bagi_areal))."""
     from rasterio.features import rasterize
@@ -411,7 +424,7 @@ def areal_terbakar(grid, delineasi, tn_mask=None, s2_tif=None, bidang=None, log=
     lab = np.zeros(grid.shape, np.int32)
     props, geom = [], []
     if bidang and os.path.exists(bidang):
-        items = [(g, p) for g, p in _geojson_utm(bidang, grid.ke_utm) if not g.is_empty]
+        items = [(g, p) for g, p in _geojson_utm(bidang, grid.ke_utm) if not g.is_empty and milik_musim(p, musim)]
         urut = sorted(range(len(items)), key=lambda i: -items[i][0].area)   # bidang kecil menang di tumpang tindih
         if items:
             lab = rasterize([(items[i][0], i + 1) for i in urut], out_shape=grid.shape, transform=grid.transform,
@@ -2013,7 +2026,20 @@ def _ringkas_kejadian(ctx, ev, h):
         for k, v in h.items():
             if not k.startswith("_") and k not in ("residu",):
                 out[k] = v
+        out["resort"] = resort          # batas resort bisa berganti: nama resort selalu dari batas saat ini, bukan cache
+        _segarkan_resort(ctx, out)
     return out
+
+
+def _segarkan_resort(ctx, r):
+    """Nama resort titik asal dan titik masuk TN dihitung ulang dari batas resort saat ini (hasil lama/cache ikut)."""
+    a = r.get("asal")
+    if isinstance(a, dict) and a.get("x") is not None and a.get("y") is not None:
+        a["resort"] = _resort(ctx, a["x"], a["y"])
+    m = r.get("masuk_tn")
+    if isinstance(m, dict) and m.get("lat") is not None and m.get("lon") is not None:
+        x, y = ctx.g.ke_utm.transform(m["lon"], m["lat"])
+        m["resort"] = _resort(ctx, x, y)
 
 
 def waktu_bidang(ctx, evs, hasil, baris):

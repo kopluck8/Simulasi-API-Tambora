@@ -343,16 +343,17 @@ def olah(sets, tn_path, resort_path, mmdd="06-01", mode="gabung", luas_min_ha=0.
     return hasil, dict(type="FeatureCollection", features=fitur)
 
 
-def bidang(sets, tn_path, resort_path, mmdd="06-01", mode="gabung", iou_sama=0.9):
+def bidang(sets, tn_path, resort_path, mmdd="06-01", mode="gabung", iou_sama=0.9, baris=False):
     """Bidang delineasi apa adanya (TIDAK digabung): satu fitur per poligon di file, dengan luasnya sendiri.
     Bidang yang bersebelahan bisa terbakar pada bulan berbeda; waktunya ditentukan dari titik panas (tab Asal Api).
     Mode gabung: poligon yang dikirim lagi di file lebih baru (IoU >= iou_sama dengan bidang lama) dianggap bidang
-    yang sama, geometrinya diganti versi terbaru. Mode terbaru: hanya file pada tanggal terakhir."""
+    yang sama, geometrinya diganti versi terbaru. Mode terbaru: hanya file pada tanggal terakhir.
+    baris=True: kembalikan (geojson, daftar bidang dengan geometri UTM dan atribut asli) untuk rekap multi-tahun."""
     from pyproj import Transformer
     ke_wgs = lambda g, t=Transformer.from_crs(UTM, 4326, always_xy=True): _transform(t, g)
     kosong = dict(type="FeatureCollection", features=[])
     if not sets:
-        return kosong
+        return (kosong, []) if baris else kosong
     musim = awal_musim(max(s["tanggal"] for s in sets), mmdd)
     sets = [s for s in sets if s["tanggal"] >= musim]
     if mode == "terbaru" and sets:
@@ -391,7 +392,8 @@ def bidang(sets, tn_path, resort_path, mmdd="06-01", mode="gabung", iou_sama=0.9
             id=f"B{i:03d}", luas_ha=round(a / 10000.0, 2), resort=ov[1] if ov[0] > 0 else None,
             tn_persen=round(100.0 * di_tn, 1), luar_kawasan=di_tn < 0.5, tanggal=b["tanggal"].isoformat(),
             file=b["file"], lapis=b["lapis"], fid=b["fid"], asli=asli)))
-    return dict(type="FeatureCollection", features=fitur)
+    gj = dict(type="FeatureCollection", features=fitur)
+    return (gj, daftar) if baris else gj
 
 
 def tulis(hasil, gj, status, geojson):
