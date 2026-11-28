@@ -11,37 +11,43 @@
   {
    "nama": "Resort Piong",
    "kode": 1,
-   "luas_ha": 21740.0,
-   "terbakar_ha": 11911.1
+   "luas_ha": 18934.6,
+   "terbakar_ha": 10432.9
   },
   {
    "nama": "Resort Oi Katupa",
    "kode": 2,
-   "luas_ha": 13496.8,
-   "terbakar_ha": 3698.1
+   "luas_ha": 16387.9,
+   "terbakar_ha": 5629.5
   },
   {
    "nama": "Resort Kawinda Toi",
    "kode": 3,
-   "luas_ha": 9447.3,
-   "terbakar_ha": 2949.4
+   "luas_ha": 9361.5,
+   "terbakar_ha": 2496.2
   },
   {
-   "nama": "Resort Doro Ncanga",
+   "nama": "Resort Doro Tabe",
    "kode": 4,
-   "luas_ha": 20232.3,
-   "terbakar_ha": 5229.7
+   "luas_ha": 9680.5,
+   "terbakar_ha": 4155.6
+  },
+  {
+   "nama": "Resort Doroncanga",
+   "kode": 5,
+   "luas_ha": 9007.8,
+   "terbakar_ha": 824.5
   },
   {
    "nama": "Resort Doropeti",
-   "kode": 5,
-   "luas_ha": 11047.4,
-   "terbakar_ha": 61.3
+   "kode": 6,
+   "luas_ha": 9454.4,
+   "terbakar_ha": 311.0
   },
   {
    "nama": "Resort Pancasila",
-   "kode": 6,
-   "luas_ha": 2723.1,
+   "kode": 7,
+   "luas_ha": 5860.2,
    "terbakar_ha": 438.9
   }
  ],
@@ -67,8 +73,842 @@
  ],
  "peringatan": [],
  "persen_kawasan": 30.87,
- "sidik": "ff83e1d5979c2260",
- "diperbarui": "2026-11-03T00:11:56+00:00",
+ "per_tahun": [
+  {
+   "tahun": 2023,
+   "sumber": "rekap tahunan 2023_Karhut.zip",
+   "jumlah_bidang": 126,
+   "terbakar_ha": 34255.0,
+   "luar_kawasan_ha": 16.5,
+   "persen_kawasan": 43.53,
+   "tumpang_dalam_tahun_ha": 240.0,
+   "bidang_bulan": 126,
+   "resort": [
+    {
+     "nama": "Resort Piong",
+     "kode": 1,
+     "luas_ha": 18934.6,
+     "terbakar_ha": 12843.9,
+     "persen": 67.8
+    },
+    {
+     "nama": "Resort Oi Katupa",
+     "kode": 2,
+     "luas_ha": 16387.9,
+     "terbakar_ha": 9198.3,
+     "persen": 56.1
+    },
+    {
+     "nama": "Resort Kawinda Toi",
+     "kode": 3,
+     "luas_ha": 9361.5,
+     "terbakar_ha": 2378.2,
+     "persen": 25.4
+    },
+    {
+     "nama": "Resort Doro Tabe",
+     "kode": 4,
+     "luas_ha": 9680.5,
+     "terbakar_ha": 3961.9,
+     "persen": 40.9
+    },
+    {
+     "nama": "Resort Doroncanga",
+     "kode": 5,
+     "luas_ha": 9007.8,
+     "terbakar_ha": 4520.3,
+     "persen": 50.2
+    },
+    {
+     "nama": "Resort Doropeti",
+     "kode": 6,
+     "luas_ha": 9454.4,
+     "terbakar_ha": 849.6,
+     "persen": 9.0
+    },
+    {
+     "nama": "Resort Pancasila",
+     "kode": 7,
+     "luas_ha": 5860.2,
+     "terbakar_ha": 503.0,
+     "persen": 8.6
+    }
+   ],
+   "bulan": [
+    {
+     "bulan": 1,
+     "nama": "Januari",
+     "baru_ha": 209.0,
+     "bidang": 4
+    },
+    {
+     "bulan": 2,
+     "nama": "Februari",
+     "baru_ha": 704.2,
+     "bidang": 5
+    },
+    {
+     "bulan": 3,
+     "nama": "Maret",
+     "baru_ha": 83.2,
+     "bidang": 3
+    },
+    {
+     "bulan": 4,
+     "nama": "April",
+     "baru_ha": 166.0,
+     "bidang": 2
+    },
+    {
+     "bulan": 6,
+     "nama": "Juni",
+     "baru_ha": 1305.8,
+     "bidang": 18
+    },
+    {
+     "bulan": 7,
+     "nama": "Juli",
+     "baru_ha": 1472.8,
+     "bidang": 19
+    },
+    {
+     "bulan": 8,
+     "nama": "Agustus",
+     "baru_ha": 4996.9,
+     "bidang": 23
+    },
+    {
+     "bulan": 9,
+     "nama": "September",
+     "baru_ha": 4150.6,
+     "bidang": 13
+    },
+    {
+     "bulan": 10,
+     "nama": "Oktober",
+     "baru_ha": 20640.0,
+     "bidang": 32
+    },
+    {
+     "bulan": 11,
+     "nama": "November",
+     "baru_ha": 526.4,
+     "bidang": 7
+    }
+   ],
+   "bidang_tanpa_bulan": 0,
+   "zona_sumber": "peta zonasi",
+   "zona": [
+    {
+     "nama": "Rimba",
+     "luas_ha": 41672.4,
+     "terbakar_ha": 24775.3,
+     "persen": 59.5
+    },
+    {
+     "nama": "Pemanfaatan",
+     "luas_ha": 15805.0,
+     "terbakar_ha": 6429.2,
+     "persen": 40.7
+    },
+    {
+     "nama": "Rehabilitasi",
+     "luas_ha": 5562.1,
+     "terbakar_ha": 2116.7,
+     "persen": 38.1
+    },
+    {
+     "nama": "Inti",
+     "luas_ha": 10730.3,
+     "terbakar_ha": 736.8,
+     "persen": 6.9
+    },
+    {
+     "nama": "Tradisional",
+     "luas_ha": 3929.0,
+     "terbakar_ha": 197.0,
+     "persen": 5.0
+    },
+    {
+     "nama": "Khusus",
+     "luas_ha": 987.9,
+     "terbakar_ha": 0.0,
+     "persen": 0.0
+    }
+   ]
+  },
+  {
+   "tahun": 2024,
+   "sumber": "rekap tahunan 2024_Karhut.zip",
+   "jumlah_bidang": 118,
+   "terbakar_ha": 16404.2,
+   "luar_kawasan_ha": 0.8,
+   "persen_kawasan": 20.85,
+   "tumpang_dalam_tahun_ha": 18.8,
+   "bidang_bulan": 118,
+   "resort": [
+    {
+     "nama": "Resort Piong",
+     "kode": 1,
+     "luas_ha": 18934.6,
+     "terbakar_ha": 7349.1,
+     "persen": 38.8
+    },
+    {
+     "nama": "Resort Oi Katupa",
+     "kode": 2,
+     "luas_ha": 16387.9,
+     "terbakar_ha": 3137.5,
+     "persen": 19.1
+    },
+    {
+     "nama": "Resort Kawinda Toi",
+     "kode": 3,
+     "luas_ha": 9361.5,
+     "terbakar_ha": 1744.6,
+     "persen": 18.6
+    },
+    {
+     "nama": "Resort Doro Tabe",
+     "kode": 4,
+     "luas_ha": 9680.5,
+     "terbakar_ha": 2490.4,
+     "persen": 25.7
+    },
+    {
+     "nama": "Resort Doroncanga",
+     "kode": 5,
+     "luas_ha": 9007.8,
+     "terbakar_ha": 956.2,
+     "persen": 10.6
+    },
+    {
+     "nama": "Resort Doropeti",
+     "kode": 6,
+     "luas_ha": 9454.4,
+     "terbakar_ha": 222.6,
+     "persen": 2.4
+    },
+    {
+     "nama": "Resort Pancasila",
+     "kode": 7,
+     "luas_ha": 5860.2,
+     "terbakar_ha": 503.9,
+     "persen": 8.6
+    }
+   ],
+   "bulan": [
+    {
+     "bulan": 5,
+     "nama": "Mei",
+     "baru_ha": 3.8,
+     "bidang": 1
+    },
+    {
+     "bulan": 6,
+     "nama": "Juni",
+     "baru_ha": 32.7,
+     "bidang": 4
+    },
+    {
+     "bulan": 7,
+     "nama": "Juli",
+     "baru_ha": 240.1,
+     "bidang": 17
+    },
+    {
+     "bulan": 8,
+     "nama": "Agustus",
+     "baru_ha": 5626.9,
+     "bidang": 25
+    },
+    {
+     "bulan": 9,
+     "nama": "September",
+     "baru_ha": 3887.9,
+     "bidang": 23
+    },
+    {
+     "bulan": 10,
+     "nama": "Oktober",
+     "baru_ha": 4604.5,
+     "bidang": 38
+    },
+    {
+     "bulan": 11,
+     "nama": "November",
+     "baru_ha": 2008.3,
+     "bidang": 10
+    }
+   ],
+   "bidang_tanpa_bulan": 0,
+   "zona_sumber": "peta zonasi",
+   "zona": [
+    {
+     "nama": "Rimba",
+     "luas_ha": 41672.4,
+     "terbakar_ha": 11777.9,
+     "persen": 28.3
+    },
+    {
+     "nama": "Pemanfaatan",
+     "luas_ha": 15805.0,
+     "terbakar_ha": 3157.5,
+     "persen": 20.0
+    },
+    {
+     "nama": "Rehabilitasi",
+     "luas_ha": 5562.1,
+     "terbakar_ha": 1185.4,
+     "persen": 21.3
+    },
+    {
+     "nama": "Inti",
+     "luas_ha": 10730.3,
+     "terbakar_ha": 193.6,
+     "persen": 1.8
+    },
+    {
+     "nama": "Tradisional",
+     "luas_ha": 3929.0,
+     "terbakar_ha": 89.9,
+     "persen": 2.3
+    },
+    {
+     "nama": "Khusus",
+     "luas_ha": 987.9,
+     "terbakar_ha": 0.0,
+     "persen": 0.0
+    }
+   ],
+   "terbakar_juga_tahun_lalu_ha": 11748.8,
+   "pernah_terbakar_sebelumnya_ha": 11748.8,
+   "pernah_terbakar_sebelumnya_persen": 71.6
+  },
+  {
+   "tahun": 2025,
+   "sumber": "rekap tahunan 2025_Karhut.zip",
+   "jumlah_bidang": 79,
+   "terbakar_ha": 1939.8,
+   "luar_kawasan_ha": 0.1,
+   "persen_kawasan": 2.47,
+   "tumpang_dalam_tahun_ha": 0.0,
+   "bidang_bulan": 0,
+   "resort": [
+    {
+     "nama": "Resort Piong",
+     "kode": 1,
+     "luas_ha": 18934.6,
+     "terbakar_ha": 479.5,
+     "persen": 2.5
+    },
+    {
+     "nama": "Resort Oi Katupa",
+     "kode": 2,
+     "luas_ha": 16387.9,
+     "terbakar_ha": 830.0,
+     "persen": 5.1
+    },
+    {
+     "nama": "Resort Kawinda Toi",
+     "kode": 3,
+     "luas_ha": 9361.5,
+     "terbakar_ha": 27.3,
+     "persen": 0.3
+    },
+    {
+     "nama": "Resort Doro Tabe",
+     "kode": 4,
+     "luas_ha": 9680.5,
+     "terbakar_ha": 227.8,
+     "persen": 2.4
+    },
+    {
+     "nama": "Resort Doroncanga",
+     "kode": 5,
+     "luas_ha": 9007.8,
+     "terbakar_ha": 183.3,
+     "persen": 2.0
+    },
+    {
+     "nama": "Resort Doropeti",
+     "kode": 6,
+     "luas_ha": 9454.4,
+     "terbakar_ha": 8.6,
+     "persen": 0.1
+    },
+    {
+     "nama": "Resort Pancasila",
+     "kode": 7,
+     "luas_ha": 5860.2,
+     "terbakar_ha": 183.2,
+     "persen": 3.1
+    }
+   ],
+   "bulan": [],
+   "bidang_tanpa_bulan": 79,
+   "tanpa_bulan_ha": 1939.8,
+   "zona_sumber": "peta zonasi",
+   "zona": [
+    {
+     "nama": "Rimba",
+     "luas_ha": 41672.4,
+     "terbakar_ha": 1052.1,
+     "persen": 2.5
+    },
+    {
+     "nama": "Pemanfaatan",
+     "luas_ha": 15805.0,
+     "terbakar_ha": 413.2,
+     "persen": 2.6
+    },
+    {
+     "nama": "Rehabilitasi",
+     "luas_ha": 5562.1,
+     "terbakar_ha": 328.0,
+     "persen": 5.9
+    },
+    {
+     "nama": "Inti",
+     "luas_ha": 10730.3,
+     "terbakar_ha": 131.0,
+     "persen": 1.2
+    },
+    {
+     "nama": "Tradisional",
+     "luas_ha": 3929.0,
+     "terbakar_ha": 15.5,
+     "persen": 0.4
+    },
+    {
+     "nama": "Khusus",
+     "luas_ha": 987.9,
+     "terbakar_ha": 0.0,
+     "persen": 0.0
+    }
+   ],
+   "terbakar_juga_tahun_lalu_ha": 991.4,
+   "pernah_terbakar_sebelumnya_ha": 1501.7,
+   "pernah_terbakar_sebelumnya_persen": 77.4
+  },
+  {
+   "tahun": 2026,
+   "sumber": "delineasi musim berjalan (folder Drive delineasi)",
+   "jumlah_bidang": 131,
+   "terbakar_ha": 24288.6,
+   "luar_kawasan_ha": 8.8,
+   "persen_kawasan": 30.87,
+   "tumpang_dalam_tahun_ha": 141.9,
+   "bidang_bulan": 116,
+   "resort": [
+    {
+     "nama": "Resort Piong",
+     "kode": 1,
+     "luas_ha": 18934.6,
+     "terbakar_ha": 10432.9,
+     "persen": 55.1
+    },
+    {
+     "nama": "Resort Oi Katupa",
+     "kode": 2,
+     "luas_ha": 16387.9,
+     "terbakar_ha": 5629.5,
+     "persen": 34.4
+    },
+    {
+     "nama": "Resort Kawinda Toi",
+     "kode": 3,
+     "luas_ha": 9361.5,
+     "terbakar_ha": 2496.2,
+     "persen": 26.7
+    },
+    {
+     "nama": "Resort Doro Tabe",
+     "kode": 4,
+     "luas_ha": 9680.5,
+     "terbakar_ha": 4155.6,
+     "persen": 42.9
+    },
+    {
+     "nama": "Resort Doroncanga",
+     "kode": 5,
+     "luas_ha": 9007.8,
+     "terbakar_ha": 824.5,
+     "persen": 9.2
+    },
+    {
+     "nama": "Resort Doropeti",
+     "kode": 6,
+     "luas_ha": 9454.4,
+     "terbakar_ha": 311.0,
+     "persen": 3.3
+    },
+    {
+     "nama": "Resort Pancasila",
+     "kode": 7,
+     "luas_ha": 5860.2,
+     "terbakar_ha": 438.9,
+     "persen": 7.5
+    }
+   ],
+   "bulan": [
+    {
+     "bulan": 2,
+     "nama": "Februari",
+     "baru_ha": 308.4,
+     "bidang": 3
+    },
+    {
+     "bulan": 3,
+     "nama": "Maret",
+     "baru_ha": 93.9,
+     "bidang": 5
+    },
+    {
+     "bulan": 4,
+     "nama": "April",
+     "baru_ha": 104.7,
+     "bidang": 4
+    },
+    {
+     "bulan": 5,
+     "nama": "Mei",
+     "baru_ha": 55.6,
+     "bidang": 1
+    },
+    {
+     "bulan": 6,
+     "nama": "Juni",
+     "baru_ha": 1509.9,
+     "bidang": 17
+    },
+    {
+     "bulan": 7,
+     "nama": "Juli",
+     "baru_ha": 5183.7,
+     "bidang": 18
+    },
+    {
+     "bulan": 8,
+     "nama": "Agustus",
+     "baru_ha": 6724.1,
+     "bidang": 55
+    },
+    {
+     "bulan": 9,
+     "nama": "September",
+     "baru_ha": 7471.1,
+     "bidang": 13
+    }
+   ],
+   "bidang_tanpa_bulan": 15,
+   "tanpa_bulan_ha": 2837.2,
+   "zona_sumber": "peta zonasi",
+   "zona": [
+    {
+     "nama": "Rimba",
+     "luas_ha": 41672.4,
+     "terbakar_ha": 17431.6,
+     "persen": 41.8
+    },
+    {
+     "nama": "Pemanfaatan",
+     "luas_ha": 15805.0,
+     "terbakar_ha": 4665.9,
+     "persen": 29.5
+    },
+    {
+     "nama": "Rehabilitasi",
+     "luas_ha": 5562.1,
+     "terbakar_ha": 1266.1,
+     "persen": 22.8
+    },
+    {
+     "nama": "Inti",
+     "luas_ha": 10730.3,
+     "terbakar_ha": 646.7,
+     "persen": 6.0
+    },
+    {
+     "nama": "Tradisional",
+     "luas_ha": 3929.0,
+     "terbakar_ha": 231.4,
+     "persen": 5.9
+    },
+    {
+     "nama": "Khusus",
+     "luas_ha": 987.9,
+     "terbakar_ha": 46.9,
+     "persen": 4.7
+    }
+   ],
+   "musim_berjalan": true,
+   "terbakar_juga_tahun_lalu_ha": 888.9,
+   "pernah_terbakar_sebelumnya_ha": 22345.5,
+   "pernah_terbakar_sebelumnya_persen": 92.0
+  }
+ ],
+ "berulang": {
+  "tahun": [
+   2023,
+   2024,
+   2025,
+   2026
+  ],
+  "metode": "tumpang susun vektor gabungan bidang tiap tahun, di dalam kawasan",
+  "kelas": [
+   {
+    "kali": 1,
+    "ha": 15085.5
+   },
+   {
+    "kali": 2,
+    "ha": 17353.3
+   },
+   {
+    "kali": 3,
+    "ha": 8315.6
+   },
+   {
+    "kali": 4,
+    "ha": 537.2
+   }
+  ],
+  "pernah_ha": 41291.6,
+  "tidak_pernah_ha": 37395.3,
+  "persen_kawasan_pernah": 52.5,
+  "resort": [
+   {
+    "nama": "Resort Piong",
+    "kode": 1,
+    "luas_ha": 18934.6,
+    "kali_ha": [
+     3928.3,
+     7237.0,
+     4155.1,
+     59.4
+    ],
+    "pernah_ha": 15379.8,
+    "pernah_persen": 81.2,
+    "dua_kali_lebih_ha": 11451.5
+   },
+   {
+    "nama": "Resort Oi Katupa",
+    "kode": 2,
+    "luas_ha": 16387.9,
+    "kali_ha": [
+     3328.3,
+     4877.8,
+     1417.1,
+     365.0
+    ],
+    "pernah_ha": 9988.2,
+    "pernah_persen": 60.9,
+    "dua_kali_lebih_ha": 6659.9
+   },
+   {
+    "nama": "Resort Kawinda Toi",
+    "kode": 3,
+    "luas_ha": 9361.5,
+    "kali_ha": [
+     693.9,
+     1187.5,
+     1184.5,
+     6.0
+    ],
+    "pernah_ha": 3071.9,
+    "pernah_persen": 32.8,
+    "dua_kali_lebih_ha": 2378.0
+   },
+   {
+    "nama": "Resort Doro Tabe",
+    "kode": 4,
+    "luas_ha": 9680.5,
+    "kali_ha": [
+     2008.1,
+     2753.4,
+     986.5,
+     90.3
+    ],
+    "pernah_ha": 5838.3,
+    "pernah_persen": 60.3,
+    "dua_kali_lebih_ha": 3830.2
+   },
+   {
+    "nama": "Resort Doroncanga",
+    "kode": 5,
+    "luas_ha": 9007.8,
+    "kali_ha": [
+     3570.0,
+     715.9,
+     472.1,
+     16.6
+    ],
+    "pernah_ha": 4774.6,
+    "pernah_persen": 53.0,
+    "dua_kali_lebih_ha": 1204.6
+   },
+   {
+    "nama": "Resort Doropeti",
+    "kode": 6,
+    "luas_ha": 9454.4,
+    "kali_ha": [
+     536.4,
+     363.8,
+     42.6,
+     0.0
+    ],
+    "pernah_ha": 942.8,
+    "pernah_persen": 10.0,
+    "dua_kali_lebih_ha": 406.4
+   },
+   {
+    "nama": "Resort Pancasila",
+    "kode": 7,
+    "luas_ha": 5860.2,
+    "kali_ha": [
+     1020.4,
+     217.8,
+     57.7,
+     0.0
+    ],
+    "pernah_ha": 1295.9,
+    "pernah_persen": 22.1,
+    "dua_kali_lebih_ha": 275.5
+   }
+  ],
+  "zona": [
+   {
+    "nama": "Rimba",
+    "luas_ha": 41672.4,
+    "kali_ha": [
+     9757.1,
+     12669.5,
+     6177.5,
+     352.1
+    ],
+    "pernah_ha": 28956.2,
+    "pernah_persen": 69.5,
+    "dua_kali_lebih_ha": 19199.1
+   },
+   {
+    "nama": "Pemanfaatan",
+    "luas_ha": 15805.0,
+    "kali_ha": [
+     3423.0,
+     3152.9,
+     1578.2,
+     50.6
+    ],
+    "pernah_ha": 8204.7,
+    "pernah_persen": 51.9,
+    "dua_kali_lebih_ha": 4781.7
+   },
+   {
+    "nama": "Inti",
+    "luas_ha": 10730.3,
+    "kali_ha": [
+     670.3,
+     395.7,
+     61.2,
+     15.7
+    ],
+    "pernah_ha": 1142.9,
+    "pernah_persen": 10.7,
+    "dua_kali_lebih_ha": 472.6
+   },
+   {
+    "nama": "Rehabilitasi",
+    "luas_ha": 5562.1,
+    "kali_ha": [
+     919.1,
+     1024.1,
+     493.1,
+     112.3
+    ],
+    "pernah_ha": 2548.6,
+    "pernah_persen": 45.8,
+    "dua_kali_lebih_ha": 1629.5
+   },
+   {
+    "nama": "Tradisional",
+    "luas_ha": 3929.0,
+    "kali_ha": [
+     269.1,
+     111.2,
+     5.5,
+     6.4
+    ],
+    "pernah_ha": 392.2,
+    "pernah_persen": 10.0,
+    "dua_kali_lebih_ha": 123.1
+   },
+   {
+    "nama": "Khusus",
+    "luas_ha": 987.9,
+    "kali_ha": [
+     46.9,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pernah_ha": 46.9,
+    "pernah_persen": 4.7,
+    "dua_kali_lebih_ha": 0.0
+   }
+  ],
+  "tumpang": {
+   "tahun": [
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "ha": [
+    [
+     34255.0,
+     11748.8,
+     1249.6,
+     19692.0
+    ],
+    [
+     11748.8,
+     16404.2,
+     991.4,
+     10952.3
+    ],
+    [
+     1249.6,
+     991.4,
+     1939.8,
+     888.9
+    ],
+    [
+     19692.0,
+     10952.3,
+     888.9,
+     24288.6
+    ]
+   ]
+  }
+ },
+ "tahunan": {
+  "folder": "data/delineasi_tahunan",
+  "sidik": "929429e8667f",
+  "tahun": [
+   2023,
+   2024,
+   2025,
+   2026
+  ],
+  "file": "docs/data/areal_terbakar_tahunan.geojson",
+  "frekuensi": "docs/data/areal_terbakar_frekuensi.geojson",
+  "zonasi": "docs/data/zonasi.geojson",
+  "peringatan": []
+ },
+ "sidik": "1a91cf47233beb0b",
+ "diperbarui": "2026-11-28T15:22:35+00:00",
  "bidang": 131,
+ "bidang_historis": 323,
  "bidang_file": "docs/data/areal_terbakar_bidang.geojson"
 }
