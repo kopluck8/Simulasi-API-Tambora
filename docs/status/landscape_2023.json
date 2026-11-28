@@ -1,18 +1,23 @@
 {
  "tahun": 2023,
- "metode": "ndvi-median-junijuli-batas-tetap-v1",
- "dibuat": "2026-11-28T16:10:39+00:00",
+ "metode": "ndvi-median-junijuli-batas-tetap-v2",
+ "dibuat": "2026-11-28T17:03:53+00:00",
  "jendela": [
   "2023-06-01",
   "2023-07-31"
  ],
  "stac": "planetary",
  "awan_maks": 70,
- "citra": 79,
+ "citra": 42,
+ "citra_ganda_dibuang": 38,
  "citra_tanggal": [
   "2023-06-03",
   "2023-07-28"
  ],
+ "harmonisasi": {
+  "offset_dikurangkan": 42,
+  "catatan": "DN L2A baseline >= 04.00 dikurangi 1000 (offset BOA) supaya sebanding dengan NDVI dasar 2026 dari Earth Search v1"
+ },
  "batas_ndvi": [
   0.317,
   0.593,
@@ -20,18 +25,18 @@
  ],
  "pengamatan_min": 2,
  "savana_ha": 69040.9,
- "dari_citra_ha": 67307.7,
- "tetap_dasar_ha": 1733.3,
+ "dari_citra_ha": 67231.6,
+ "tetap_dasar_ha": 1809.4,
  "prakebakaran": {
   "bidang": 37,
   "luas_ha": 2790.8
  },
  "kawasan": {
   "kelas_ha": {
-   "30": 12584.3,
-   "31": 31305.6,
-   "32": 812.6,
-   "33": 61.5
+   "30": 1376.0,
+   "31": 20872.0,
+   "32": 18873.4,
+   "33": 3642.5
   },
   "dasar_ha": {
    "30": 1465.8,
@@ -40,20 +45,24 @@
    "33": 5284.7
   },
   "pindah_ha": {
-   "30>31": 81.7,
-   "31>30": 10217.6,
-   "31>32": 5.2,
-   "32>30": 888.1,
-   "32>31": 17812.1,
-   "33>30": 94.7,
-   "33>31": 4902.9,
-   "33>32": 225.6
+   "30>31": 346.5,
+   "30>32": 28.4,
+   "30>33": 2.3,
+   "31>30": 280.3,
+   "31>32": 1641.4,
+   "31>33": 34.9,
+   "32>30": 6.4,
+   "32>31": 3732.5,
+   "32>33": 556.7,
+   "33>30": 0.8,
+   "33>31": 18.0,
+   "33>32": 2217.3
   },
   "pengamatan_cerah": {
-   "median": 15,
-   "p10": 12,
-   "kurang_ha": 1713.5
+   "median": 8,
+   "p10": 6,
+   "kurang_ha": 1786.4
   }
  },
- "keterangan": "Kelas savana K1-K4 (fuel 30-33) dari median NDVI Sentinel-2 L2A 01 Jun-31 Jul 2023 dengan batas kelas tetap tahun survei; piksel dengan pengamatan cerah kurang dari minimum, dan piksel yang terbakar sebelum citra pertama jendela, tetap memakai kelas peta dasar 2026. Topografi, kanopi, hutan, semak, dan non-bakar dari peta dasar 2026."
+ "keterangan": "Kelas savana K1-K4 (fuel 30-33) dari median NDVI Sentinel-2 L2A 01 Jun-31 Jul 2023 (offset BOA dikurangkan, sama dengan dasar 2026) dengan batas kelas tetap tahun survei; piksel dengan pengamatan cerah kurang dari minimum, dan piksel yang terbakar sebelum citra pertama jendela, tetap memakai kelas peta dasar 2026. Topografi, kanopi, hutan, semak, dan non-bakar dari peta dasar 2026."
 }
