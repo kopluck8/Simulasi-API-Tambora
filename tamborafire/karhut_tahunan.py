@@ -83,7 +83,7 @@ def _nilai(a, *nama):
 
 def bulan_bidang(a, tahun):
     """(bulan 1-12, sumber) dari atribut: kolom Bulan, Tanggal, lalu kode R<n>BA<yy><mm>...; (None, None) bila tidak ada."""
-    from .asal import waktu_shp
+    from .atribut import waktu_shp
     w = waktu_shp(a, tahun)
     if w and int(w["bulan"][:4]) == tahun:
         return int(w["bulan"][5:7]), "kolom Bulan/Tanggal"

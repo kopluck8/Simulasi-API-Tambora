@@ -129,7 +129,7 @@ def test_file_tahun_musim_berjalan_diabaikan(tmp_path):
 
 
 def test_milik_musim():
-    from tamborafire.asal import milik_musim
+    from tamborafire.atribut import milik_musim
     kini = {"id": "B001", "tanggal": "2026-10-30"}
     lama = {"id": "2024-B001", "tahun": 2024, "historis": True, "tanggal": "2024-08-31"}
     assert milik_musim(kini) and not milik_musim(lama)
