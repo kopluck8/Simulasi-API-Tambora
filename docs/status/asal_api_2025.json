@@ -1,0 +1,5790 @@
+{
+ "versi": 2,
+ "dibuat": "2026-11-28T16:22:07+00:00",
+ "zona": "WITA",
+ "metode": {
+  "nama": "inversi FARSITE mundur-maju (backward/forward travel-time inversion)",
+  "parameter": {
+   "sigma_a": 0.5,
+   "sigma_rel": 0.25,
+   "batas": 9.0,
+   "nd_per_jam": 1.0,
+   "nd_tenggang": 1.0,
+   "nd_maks": 3.0,
+   "beta_bentuk": 20.0,
+   "k_bebas": [
+    0.35,
+    0.5,
+    0.71,
+    1.0,
+    1.41,
+    2.0,
+    2.83
+   ],
+   "jarak_kelompok_m": 1500,
+   "jeda_kelompok_jam": 36,
+   "jendela_sebelum_deteksi_jam": 30,
+   "jendela_skor_jam": 72,
+   "sel_m": 30.0,
+   "angin": "medan",
+   "tajuk": "finney"
+  }
+ },
+ "data": {
+  "titik_panas": {
+   "impor": [],
+   "firms": {
+    "diperbarui": "2026-11-28T16:17:15+00:00",
+    "sejak": "2025-01-01",
+    "sampai": "2025-12-31",
+    "titik_wilayah": 13090,
+    "titik_baru": 1256,
+    "sumber": [
+     {
+      "sumber": "VIIRS_SNPP_SP",
+      "dari": "2025-01-01",
+      "sampai": "2025-12-31"
+     },
+     {
+      "sumber": "VIIRS_NOAA20_SP",
+      "dari": "2025-01-01",
+      "sampai": "2025-12-31"
+     },
+     {
+      "sumber": "VIIRS_NOAA21_SP",
+      "dari": "2025-01-01",
+      "sampai": "2025-12-31"
+     },
+     {
+      "sumber": "MODIS_SP",
+      "dari": "2025-01-01",
+      "sampai": "2025-12-31"
+     }
+    ]
+   },
+   "rentang_wita": [
+    "2025-01-07 01:02",
+    "2025-12-25 13:13"
+   ]
+  },
+  "areal_terbakar": {
+   "delineasi_ha": 1923.9,
+   "bidang": 79,
+   "bidang_bulan_shp": 0,
+   "file": null,
+   "file_bidang": "docs/data/areal_terbakar_bidang.geojson",
+   "s2": null,
+   "sumber": "rekap SHP tahunan 2025 (data/delineasi_tahunan)",
+   "catatan": "di luar kawasan TN hanya bidang SHP; sel lain di luar kawasan tidak diketahui dan tidak dihitung dalam skor bentuk"
+  },
+  "cuaca": "Open-Meteo ERA5 / ERA5-Land (arsip)",
+  "landscape": "GeoTIFF awal kemarau 2025: savana K1-K4 dari median NDVI Sentinel-2 2025-06-01 s.d. 2025-07-31 (35 citra, batas kelas tetap); topografi, kanopi, dan hutan dari dasar 2026",
+  "landscape_tahun": 2025,
+  "fmd": "kalibrasi/tambora_savana_cepat20.fmd",
+  "fms": "kalibrasi/tambora_latihan.fms",
+  "ros_adjust": {
+   "31": 0.77,
+   "32": 0.365,
+   "33": 1.33,
+   "161": 5.59,
+   "186": 1.79
+  },
+  "musim": 2025,
+  "musim_berjalan": false,
+  "titik_aoi": 1089,
+  "titik_dipakai": 1002,
+  "titik_rendah_dibuang": 87,
+  "kejadian": 309,
+  "areal_tanpa_titik_panas_ha": 206.9,
+  "poligon_tanpa_titik_panas": [
+   {
+    "luas_ha": 36.0,
+    "lat": -8.25052,
+    "lon": 118.01035,
+    "resort": "Resort Oi Katupa",
+    "bidang": "2025-B078"
+   },
+   {
+    "luas_ha": 16.5,
+    "lat": -8.17032,
+    "lon": 118.0046,
+    "resort": "Resort Kawinda Toi",
+    "bidang": "2025-B039"
+   },
+   {
+    "luas_ha": 13.9,
+    "lat": -8.26896,
+    "lon": 117.94057,
+    "resort": "Resort Pancasila",
+    "bidang": "2025-B072"
+   },
+   {
+    "luas_ha": 11.2,
+    "lat": -8.30859,
+    "lon": 118.17975,
+    "resort": "Resort Piong",
+    "bidang": "2025-B062"
+   },
+   {
+    "luas_ha": 10.7,
+    "lat": -8.28256,
+    "lon": 118.00384,
+    "resort": "Resort Doroncanga",
+    "bidang": "2025-B033"
+   },
+   {
+    "luas_ha": 10.3,
+    "lat": -8.24011,
+    "lon": 117.94764,
+    "resort": "Resort Pancasila",
+    "bidang": "2025-B056"
+   },
+   {
+    "luas_ha": 8.9,
+    "lat": -8.21734,
+    "lon": 117.93657,
+    "resort": "Resort Pancasila",
+    "bidang": "2025-B021"
+   },
+   {
+    "luas_ha": 8.4,
+    "lat": -8.40243,
+    "lon": 118.13456,
+    "resort": "Resort Doro Tabe",
+    "bidang": "2025-B053"
+   },
+   {
+    "luas_ha": 7.5,
+    "lat": -8.35874,
+    "lon": 118.14191,
+    "resort": "Resort Piong",
+    "bidang": "2025-B036"
+   },
+   {
+    "luas_ha": 6.9,
+    "lat": -8.21661,
+    "lon": 117.93298,
+    "resort": "Resort Pancasila",
+    "bidang": "2025-B074"
+   },
+   {
+    "luas_ha": 6.1,
+    "lat": -8.32778,
+    "lon": 118.00915,
+    "resort": "Resort Doroncanga",
+    "bidang": "2025-B016"
+   },
+   {
+    "luas_ha": 6.0,
+    "lat": -8.28171,
+    "lon": 117.99823,
+    "resort": "Resort Doroncanga",
+    "bidang": "2025-B048"
+   },
+   {
+    "luas_ha": 5.5,
+    "lat": -8.22879,
+    "lon": 117.94834,
+    "resort": "Resort Pancasila",
+    "bidang": "2025-B054"
+   },
+   {
+    "luas_ha": 5.3,
+    "lat": -8.29386,
+    "lon": 118.03203,
+    "resort": "Resort Piong",
+    "bidang": "2025-B032"
+   },
+   {
+    "luas_ha": 5.2,
+    "lat": -8.30838,
+    "lon": 117.96916,
+    "resort": "Resort Doroncanga",
+    "bidang": "2025-B019"
+   }
+  ],
+  "bidang": 79,
+  "bidang_titik_di_dalam": 14,
+  "bidang_titik_dekat": 26,
+  "bidang_tanpa_titik": 39,
+  "bidang_bulan_shp": 0,
+  "bidang_cocok_shp": 0,
+  "bidang_beda_shp": 0,
+  "zona_luar_tn_m": 1500.0,
+  "titik_zona": 566,
+  "kejadian_zona": 137,
+  "kejadian_luar_zona": 172,
+  "kejadian_luar_zona_ha": 0.0
+ },
+ "ringkasan": {
+  "dianalisis": 27,
+  "berhasil": 27,
+  "gagal": 0,
+  "mutu": {
+   "baik": 9,
+   "sedang": 8,
+   "rendah": 10
+  },
+  "asal_di_luar_tn": 2,
+  "luas_dianalisis_ha": 1716.9,
+  "luas_berhasil_ha": 1716.9
+ },
+ "jam_rawan": {
+  "semua": [
+   1.858,
+   1.741,
+   0.994,
+   0.762,
+   0.818,
+   1.038,
+   1.111,
+   1.091,
+   1.211,
+   1.197,
+   1.497,
+   1.981,
+   2.397,
+   2.144,
+   1.339,
+   0.772,
+   0.719,
+   0.672,
+   0.59,
+   0.482,
+   0.308,
+   0.252,
+   0.655,
+   1.372
+  ],
+  "baik_sedang": [
+   1.013,
+   1.009,
+   0.623,
+   0.598,
+   0.626,
+   0.764,
+   0.892,
+   0.936,
+   1.074,
+   1.079,
+   1.194,
+   1.218,
+   1.336,
+   1.05,
+   0.639,
+   0.523,
+   0.402,
+   0.321,
+   0.263,
+   0.202,
+   0.109,
+   0.1,
+   0.319,
+   0.712
+  ],
+  "n_semua": 27,
+  "n_baik_sedang": 17,
+  "deteksi_pertama": [
+   7,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   17,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "deteksi_semua": [
+   59,
+   107,
+   19,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   46,
+   307,
+   72,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "kalibrasi": {
+  "n": 6,
+  "cukup": true,
+  "global_faktor": 0.655,
+  "global_p05": 0.491,
+  "global_p95": 0.886,
+  "kelas": {
+   "30": {
+    "faktor": 0.534,
+    "p05": 0.375,
+    "p95": 0.809,
+    "n_efektif": 1.0
+   },
+   "31": {
+    "faktor": 0.695,
+    "p05": 0.405,
+    "p95": 1.351,
+    "n_efektif": 3.48
+   },
+   "32": {
+    "faktor": 0.638,
+    "p05": 0.485,
+    "p95": 0.886,
+    "n_efektif": 0.01
+   },
+   "33": {
+    "faktor": 0.643,
+    "p05": 0.489,
+    "p95": 0.886,
+    "n_efektif": 0.0
+   },
+   "lain": {
+    "faktor": 0.664,
+    "p05": 0.298,
+    "p95": 0.846,
+    "n_efektif": 1.51
+   }
+  },
+  "saran_ros_adjust": {
+   "30": 0.534,
+   "31": 0.695
+  },
+  "kejadian": [
+   {
+    "id": "K20250902-1351",
+    "k": 1.0,
+    "k_p05": 0.5,
+    "k_p95": 1.41,
+    "komposisi": {
+     "30": 0.0,
+     "31": 0.5703,
+     "32": 0.0,
+     "33": 0.0,
+     "lain": 0.4297
+    },
+    "sorensen": 0.662
+   },
+   {
+    "id": "K20250901-1318-c",
+    "k": 0.489,
+    "k_p05": 0.35,
+    "k_p95": 0.5,
+    "komposisi": {
+     "30": 0.2882,
+     "31": 0.6745,
+     "32": 0.0085,
+     "33": 0.0032,
+     "lain": 0.0256
+    },
+    "sorensen": 0.344
+   },
+   {
+    "id": "K20250826-1308",
+    "k": 0.71,
+    "k_p05": 0.35,
+    "k_p95": 1.0,
+    "komposisi": {
+     "30": 0.4831,
+     "31": 0.5169,
+     "32": 0.0,
+     "33": 0.0,
+     "lain": 0.0
+    },
+    "sorensen": 0.696
+   },
+   {
+    "id": "K20251002-0040-b",
+    "k": 2.0,
+    "k_p05": 1.0,
+    "k_p95": 2.83,
+    "komposisi": {
+     "30": 0.1387,
+     "31": 0.8613,
+     "32": 0.0,
+     "33": 0.0,
+     "lain": 0.0
+    },
+    "sorensen": 0.38
+   },
+   {
+    "id": "K20250715-1256",
+    "k": 0.363,
+    "k_p05": 0.35,
+    "k_p95": 0.71,
+    "komposisi": {
+     "30": 0.0922,
+     "31": 0.6667,
+     "32": 0.0,
+     "33": 0.0,
+     "lain": 0.2411
+    },
+    "sorensen": 0.518
+   },
+   {
+    "id": "K20250814-1333",
+    "k": 0.71,
+    "k_p05": 0.5,
+    "k_p95": 0.71,
+    "komposisi": {
+     "30": 0.0,
+     "31": 0.1875,
+     "32": 0.0,
+     "33": 0.0,
+     "lain": 0.8125
+    },
+    "sorensen": 0.625
+   }
+  ],
+  "lain_rinci": [
+   {
+    "kode": 161,
+    "nama": "TU1",
+    "persen": 72.4
+   },
+   {
+    "kode": 186,
+    "nama": "TL6",
+    "persen": 27.6
+   }
+  ]
+ },
+ "kejadian": [
+  {
+   "id": "K20250715-1256",
+   "deteksi_awal": "2025-07-15T12:56",
+   "deteksi_akhir": "2025-07-16T01:14",
+   "n_titik": 9,
+   "n_lintasan": 5,
+   "sensor": {
+    "SNPP": 2,
+    "NOAA20": 2,
+    "NOAA21": 4,
+    "MODIS": 1
+   },
+   "luas_ha": 12.7,
+   "tn_persen": 100.0,
+   "resort": "Resort Oi Katupa",
+   "desa": null,
+   "tahap": "bebas",
+   "bidang": [
+    "2025-B025"
+   ],
+   "t_mulai": "2025-07-15T00:00",
+   "t_mulai_p05": "2025-07-14T23:29",
+   "t_mulai_p50": "2025-07-15T02:31",
+   "t_mulai_p95": "2025-07-15T08:56",
+   "jam_sebelum_deteksi": 12.93,
+   "jam_hari": [
+    0.1758,
+    0.1393,
+    0.0777,
+    0.0421,
+    0.1075,
+    0.1296,
+    0.1081,
+    0.0347,
+    0.0029,
+    0.0057,
+    0.0066,
+    0.0163,
+    0.0193,
+    0.0022,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0044,
+    0.0042,
+    0.017,
+    0.1067
+   ],
+   "asal": {
+    "lat": -8.19213,
+    "lon": 118.13555,
+    "x": 625085.0,
+    "y": 9094285.0,
+    "di_tn": true,
+    "resort": "Resort Oi Katupa",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 987,
+      "nama": "Baba Lahaja"
+     },
+     "Jalan Lain": {
+      "jarak_m": 4961,
+      "nama": "Sanggar Agro 01"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 5297,
+      "nama": "So Karano"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 9684,
+      "nama": "Jalur Pendakian Piong"
+     }
+    },
+    "fuel": 31,
+    "elev": 177
+   },
+   "jarak_ke_titik_pertama_m": 550,
+   "arah_rambat": 337,
+   "arah_rambat_teks": "barat laut",
+   "api_datang_dari": "tenggara",
+   "pusat_areal": [
+    -8.18924,
+    118.13433
+   ],
+   "jarak_ke_pusat_m": 347,
+   "k": 0.35,
+   "k_p05": 0.35,
+   "k_p50": 0.363,
+   "k_p95": 0.71,
+   "k_layar": {
+    "0.35": 0.0261,
+    "0.5": 0.0896,
+    "0.71": 0.1841,
+    "1.0": 0.2287,
+    "1.41": 0.2767,
+    "2.0": 0.1279,
+    "2.83": 0.0669
+   },
+   "sorensen": 0.518,
+   "cuaca_mulai": {
+    "t": "2025-07-15T00:00",
+    "ws": 9.0,
+    "wd": 157,
+    "suhu": 27.0,
+    "rh": 68,
+    "hujan": 0.0,
+    "m1": 12.4,
+    "ros_rumput": 4.09
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0922,
+    "31": 0.6667,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.2411
+   },
+   "n_titik_skor": 9,
+   "galat_waktu_jam": 0.58,
+   "titik_cocok_persen": 66.7,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 0.93,
+    "kepala": 1.95,
+    "n": 141,
+    "jam": [
+     [
+      1,
+      1.28,
+      1.47,
+      15
+     ],
+     [
+      2,
+      0.64,
+      0.94,
+      16
+     ],
+     [
+      3,
+      0.55,
+      1.04,
+      14
+     ],
+     [
+      4,
+      0.32,
+      0.52,
+      7
+     ],
+     [
+      5,
+      0.5,
+      0.84,
+      9
+     ],
+     [
+      6,
+      0.51,
+      1.01,
+      11
+     ],
+     [
+      7,
+      0.86,
+      1.72,
+      13
+     ],
+     [
+      8,
+      0.72,
+      1.36,
+      11
+     ],
+     [
+      9,
+      1.58,
+      2.94,
+      21
+     ],
+     [
+      10,
+      1.21,
+      2.06,
+      19
+     ],
+     [
+      11,
+      1.32,
+      1.86,
+      3
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B025": {
+     "tercapai": 100.0,
+     "awal": "2025-07-15T01:56",
+     "tengah": "2025-07-15T06:48",
+     "akhir": "2025-07-15T10:10"
+    }
+   },
+   "detik": 10.0,
+   "sidik": "1cf341fb9fd9",
+   "mutu": "baik"
+  },
+  {
+   "id": "K20250715-1318",
+   "deteksi_awal": "2025-07-15T13:18",
+   "deteksi_akhir": "2025-07-15T13:18",
+   "n_titik": 1,
+   "n_lintasan": 1,
+   "sensor": {
+    "NOAA20": 1
+   },
+   "luas_ha": 3.1,
+   "tn_persen": 100.0,
+   "resort": "Resort Doroncanga",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B012"
+   ],
+   "t_mulai": "2025-07-15T03:30",
+   "t_mulai_p05": "2025-07-14T23:38",
+   "t_mulai_p50": "2025-07-15T03:46",
+   "t_mulai_p95": "2025-07-15T06:58",
+   "jam_sebelum_deteksi": 9.8,
+   "jam_hari": [
+    0.0799,
+    0.1196,
+    0.0938,
+    0.1544,
+    0.1751,
+    0.1261,
+    0.1239,
+    0.0634,
+    0.0005,
+    0.0019,
+    0.0019,
+    0.0019,
+    0.0014,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0036,
+    0.0199,
+    0.0323
+   ],
+   "asal": {
+    "lat": -8.28985,
+    "lon": 118.01679,
+    "x": 611975.0,
+    "y": 9083515.0,
+    "di_tn": true,
+    "resort": "Resort Doroncanga",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 758,
+      "nama": "Doro Mbolo 03"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 2177,
+      "nama": "Oi Ntala 01"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 2621,
+      "nama": "Jalur Pendakian Piong"
+     },
+     "Jalan Lain": {
+      "jarak_m": 14939,
+      "nama": "Karyasari 01"
+     }
+    },
+    "fuel": 31,
+    "elev": 1757
+   },
+   "jarak_ke_titik_pertama_m": 464,
+   "arah_rambat": 337,
+   "arah_rambat_teks": "barat laut",
+   "api_datang_dari": "tenggara",
+   "pusat_areal": [
+    -8.28814,
+    118.01606
+   ],
+   "jarak_ke_pusat_m": 206,
+   "k": 0.973,
+   "k_p05": 0.49,
+   "k_p50": 0.69,
+   "k_p95": 0.973,
+   "k_layar": {
+    "0.49": 0.1602,
+    "0.69": 0.4319,
+    "0.973": 0.4079
+   },
+   "sorensen": 0.441,
+   "cuaca_mulai": {
+    "t": "2025-07-15T03:00",
+    "ws": 6.0,
+    "wd": 110,
+    "suhu": 15.0,
+    "rh": 99,
+    "hujan": 0.0,
+    "m1": 26.4,
+    "ros_rumput": 1.46
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0,
+    "31": 1.0,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0
+   },
+   "n_titik_skor": 1,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 1.26,
+    "kepala": 1.55,
+    "n": 34,
+    "jam": [
+     [
+      4,
+      1.25,
+      1.65,
+      8
+     ],
+     [
+      5,
+      1.1,
+      1.37,
+      8
+     ],
+     [
+      6,
+      1.16,
+      1.3,
+      5
+     ],
+     [
+      7,
+      1.44,
+      1.64,
+      8
+     ],
+     [
+      8,
+      1.32,
+      1.47,
+      5
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B012": {
+     "tercapai": 100.0,
+     "awal": "2025-07-15T04:35",
+     "tengah": "2025-07-15T06:14",
+     "akhir": "2025-07-15T08:02"
+    }
+   },
+   "detik": 1.2,
+   "sidik": "07cc41790559",
+   "mutu": "sedang"
+  },
+  {
+   "id": "K20250716-1351",
+   "deteksi_awal": "2025-07-16T13:51",
+   "deteksi_akhir": "2025-07-16T13:51",
+   "n_titik": 1,
+   "n_lintasan": 1,
+   "sensor": {
+    "NOAA21": 1
+   },
+   "luas_ha": 3.9,
+   "tn_persen": 100.0,
+   "resort": "Resort Doropeti",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B066"
+   ],
+   "t_mulai": "2025-07-16T00:15",
+   "t_mulai_p05": "2025-07-15T22:29",
+   "t_mulai_p50": "2025-07-16T00:28",
+   "t_mulai_p95": "2025-07-16T01:56",
+   "jam_sebelum_deteksi": 13.6,
+   "jam_hari": [
+    0.3028,
+    0.3062,
+    0.076,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.1025,
+    0.2125
+   ],
+   "asal": {
+    "lat": -8.38036,
+    "lon": 117.95573,
+    "x": 605225.0,
+    "y": 9073525.0,
+    "di_tn": true,
+    "resort": "Resort Doropeti",
+    "jalur": {
+     "Jalur Pendakian": {
+      "jarak_m": 1498,
+      "nama": "Jalur Pendakian Doroncanga"
+     },
+     "Jalur Patroli": {
+      "jarak_m": 1803,
+      "nama": "Wadu Brusu 01"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 2920,
+      "nama": "Wadu Brusu 02"
+     },
+     "Jalan Lain": {
+      "jarak_m": 6682,
+      "nama": "Karyasari 01"
+     }
+    },
+    "fuel": 161,
+    "elev": 313
+   },
+   "jarak_ke_titik_pertama_m": 223,
+   "arah_rambat": 303,
+   "arah_rambat_teks": "barat laut",
+   "api_datang_dari": "tenggara",
+   "pusat_areal": [
+    -8.37829,
+    117.9525
+   ],
+   "jarak_ke_pusat_m": 422,
+   "k": 0.67,
+   "k_p05": 0.476,
+   "k_p50": 0.67,
+   "k_p95": 0.945,
+   "k_layar": {
+    "0.476": 0.1508,
+    "0.67": 0.4051,
+    "0.945": 0.4441
+   },
+   "sorensen": 0.0,
+   "cuaca_mulai": {
+    "t": "2025-07-16T00:00",
+    "ws": 20.0,
+    "wd": 134,
+    "suhu": 25.0,
+    "rh": 89,
+    "hujan": 0.0,
+    "m1": 21.6,
+    "ros_rumput": 8.09
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0,
+    "31": 0.186,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.814
+   },
+   "n_titik_skor": 1,
+   "galat_waktu_jam": null,
+   "titik_cocok_persen": 0.0,
+   "titik_tak_tercapai": 1,
+   "laju": null,
+   "bidang_tiba": {
+    "2025-B066": {
+     "tercapai": 0.0
+    }
+   },
+   "detik": 2.5,
+   "sidik": "3fa2b096df01",
+   "mutu": "rendah"
+  },
+  {
+   "id": "K20250806-0121",
+   "deteksi_awal": "2025-08-06T01:21",
+   "deteksi_akhir": "2025-08-06T01:47",
+   "n_titik": 2,
+   "n_lintasan": 2,
+   "sensor": {
+    "NOAA21": 1,
+    "SNPP": 1
+   },
+   "luas_ha": 13.9,
+   "tn_persen": 100.0,
+   "resort": "Resort Oi Katupa",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B002"
+   ],
+   "t_mulai": "2025-08-05T14:00",
+   "t_mulai_p05": "2025-08-05T12:02",
+   "t_mulai_p50": "2025-08-05T13:57",
+   "t_mulai_p95": "2025-08-05T15:33",
+   "jam_sebelum_deteksi": 11.35,
+   "jam_hari": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0166,
+    0.1978,
+    0.2537,
+    0.281,
+    0.2508,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "asal": {
+    "lat": -8.1915,
+    "lon": 118.07019,
+    "x": 617885.0,
+    "y": 9094375.0,
+    "di_tn": true,
+    "resort": "Resort Oi Katupa",
+    "jalur": {
+     "Jalur Eksplorasi": {
+      "jarak_m": 1092,
+      "nama": "Mada Oi To'i 03"
+     },
+     "Jalur Patroli": {
+      "jarak_m": 2470,
+      "nama": "Mada Oi To'i 01"
+     },
+     "Jalan Lain": {
+      "jarak_m": 6288,
+      "nama": "Sanggar Agro 01"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 9007,
+      "nama": "Jalur Pendakian Piong"
+     }
+    },
+    "fuel": 186,
+    "elev": 1367
+   },
+   "jarak_ke_titik_pertama_m": 289,
+   "arah_rambat": 178,
+   "arah_rambat_teks": "selatan",
+   "api_datang_dari": "utara",
+   "pusat_areal": [
+    -8.19333,
+    118.07025
+   ],
+   "jarak_ke_pusat_m": 203,
+   "k": 0.69,
+   "k_p05": 0.49,
+   "k_p50": 0.69,
+   "k_p95": 0.973,
+   "k_layar": {
+    "0.49": 0.0328,
+    "0.69": 0.282,
+    "0.973": 0.6852
+   },
+   "sorensen": 0.727,
+   "cuaca_mulai": {
+    "t": "2025-08-05T14:00",
+    "ws": 10.0,
+    "wd": 141,
+    "suhu": 21.0,
+    "rh": 69,
+    "hujan": 0.2,
+    "m1": 13.3,
+    "ros_rumput": 7.88
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0,
+    "31": 0.9935,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0065
+   },
+   "n_titik_skor": 2,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 4.05,
+    "kepala": 7.21,
+    "n": 154,
+    "jam": [
+     [
+      14,
+      5.61,
+      9.56,
+      68
+     ],
+     [
+      15,
+      2.94,
+      4.29,
+      65
+     ],
+     [
+      16,
+      2.4,
+      3.38,
+      21
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B002": {
+     "tercapai": 100.0,
+     "awal": "2025-08-05T14:31",
+     "tengah": "2025-08-05T15:04",
+     "akhir": "2025-08-05T16:12"
+    }
+   },
+   "detik": 2.5,
+   "sidik": "b9e2ab213a05",
+   "mutu": "baik"
+  },
+  {
+   "id": "K20250810-1308",
+   "deteksi_awal": "2025-08-10T13:08",
+   "deteksi_akhir": "2025-08-10T13:31",
+   "n_titik": 5,
+   "n_lintasan": 2,
+   "sensor": {
+    "SNPP": 2,
+    "NOAA20": 3
+   },
+   "luas_ha": 92.3,
+   "tn_persen": 100.0,
+   "resort": "Resort Oi Katupa",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B001",
+    "2025-B009"
+   ],
+   "t_mulai": "2025-08-10T08:30",
+   "t_mulai_p05": "2025-08-10T06:36",
+   "t_mulai_p50": "2025-08-10T09:47",
+   "t_mulai_p95": "2025-08-10T11:40",
+   "jam_sebelum_deteksi": 4.63,
+   "jam_hari": [
+    0.0014,
+    0.0038,
+    0.0035,
+    0.0028,
+    0.0014,
+    0.0166,
+    0.0286,
+    0.0636,
+    0.1668,
+    0.2359,
+    0.2644,
+    0.1902,
+    0.0201,
+    0.0,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0002,
+    0.0004
+   ],
+   "asal": {
+    "lat": -8.24283,
+    "lon": 118.04963,
+    "x": 615605.0,
+    "y": 9088705.0,
+    "di_tn": true,
+    "resort": "Resort Oi Katupa",
+    "jalur": {
+     "Jalur Eksplorasi": {
+      "jarak_m": 43,
+      "nama": "So Tuka"
+     },
+     "Jalur Patroli": {
+      "jarak_m": 705,
+      "nama": "So Tuka"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 2964,
+      "nama": "Jalur Pendakian Piong"
+     },
+     "Jalan Lain": {
+      "jarak_m": 12169,
+      "nama": "Sanggar Agro 01"
+     }
+    },
+    "fuel": 31,
+    "elev": 1696
+   },
+   "jarak_ke_titik_pertama_m": 162,
+   "arah_rambat": 252,
+   "arah_rambat_teks": "barat",
+   "api_datang_dari": "timur",
+   "pusat_areal": [
+    -8.24309,
+    118.04883
+   ],
+   "jarak_ke_pusat_m": 93,
+   "k": 0.68,
+   "k_p05": 0.483,
+   "k_p50": 0.68,
+   "k_p95": 0.959,
+   "k_layar": {
+    "0.483": 0.1212,
+    "0.68": 0.429,
+    "0.959": 0.4499
+   },
+   "sorensen": 0.635,
+   "cuaca_mulai": {
+    "t": "2025-08-10T08:00",
+    "ws": 4.0,
+    "wd": 36,
+    "suhu": 16.0,
+    "rh": 89,
+    "hujan": 0.0,
+    "m1": 17.7,
+    "ros_rumput": 1.88
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0994,
+    "31": 0.8548,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0458
+   },
+   "n_titik_skor": 5,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 2.53,
+    "kepala": 4.47,
+    "n": 795,
+    "jam": [
+     [
+      8,
+      1.74,
+      2.19,
+      4
+     ],
+     [
+      9,
+      3.45,
+      3.36,
+      62
+     ],
+     [
+      10,
+      2.46,
+      4.23,
+      169
+     ],
+     [
+      11,
+      2.8,
+      5.24,
+      225
+     ],
+     [
+      12,
+      2.45,
+      4.27,
+      159
+     ],
+     [
+      13,
+      2.34,
+      4.27,
+      95
+     ],
+     [
+      14,
+      1.93,
+      3.8,
+      44
+     ],
+     [
+      15,
+      1.16,
+      1.39,
+      37
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B001": {
+     "tercapai": 3.8,
+     "awal": "2025-08-10T14:10",
+     "tengah": "2025-08-10T14:50",
+     "akhir": "2025-08-10T15:50"
+    },
+    "2025-B009": {
+     "tercapai": 96.6,
+     "awal": "2025-08-10T10:06",
+     "tengah": "2025-08-10T11:39",
+     "akhir": "2025-08-10T13:56"
+    }
+   },
+   "detik": 133.9,
+   "sidik": "cc1f768b85d5",
+   "mutu": "baik"
+  },
+  {
+   "id": "K20250814-1333",
+   "deteksi_awal": "2025-08-14T13:33",
+   "deteksi_akhir": "2025-08-15T14:29",
+   "n_titik": 8,
+   "n_lintasan": 5,
+   "sensor": {
+    "SNPP": 3,
+    "NOAA21": 3,
+    "NOAA20": 2
+   },
+   "luas_ha": 1.4,
+   "tn_persen": 100.0,
+   "resort": "Resort Kawinda Toi",
+   "desa": null,
+   "tahap": "bebas",
+   "bidang": [
+    "2025-B030"
+   ],
+   "t_mulai": "2025-08-14T13:45",
+   "t_mulai_p05": "2025-08-14T02:13",
+   "t_mulai_p50": "2025-08-14T12:11",
+   "t_mulai_p95": "2025-08-14T14:12",
+   "jam_sebelum_deteksi": -0.2,
+   "jam_hari": [
+    0.0111,
+    0.0236,
+    0.0358,
+    0.034,
+    0.0208,
+    0.0087,
+    0.027,
+    0.0452,
+    0.0531,
+    0.0406,
+    0.0257,
+    0.0963,
+    0.2098,
+    0.239,
+    0.1248,
+    0.0042,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001
+   ],
+   "asal": {
+    "lat": -8.09912,
+    "lon": 118.01223,
+    "x": 611525.0,
+    "y": 9104605.0,
+    "di_tn": false,
+    "resort": null,
+    "jalur": {
+     "Jalan Lain": {
+      "jarak_m": 286,
+      "nama": "Oi Marai 01"
+     },
+     "Jalur Patroli": {
+      "jarak_m": 793,
+      "nama": "Ngguwu Saha 01"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 1625,
+      "nama": "Jalur Pendakian Kawinda To'i"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 5844,
+      "nama": "Ngguwu Saha 02"
+     }
+    },
+    "fuel": 161,
+    "elev": 26
+   },
+   "jarak_ke_titik_pertama_m": 87,
+   "arah_rambat": 186,
+   "arah_rambat_teks": "selatan",
+   "api_datang_dari": "utara",
+   "pusat_areal": [
+    -8.11464,
+    118.01053
+   ],
+   "jarak_ke_pusat_m": 1726,
+   "k": 0.71,
+   "k_p05": 0.5,
+   "k_p50": 0.71,
+   "k_p95": 0.71,
+   "k_layar": {
+    "0.35": 0.1169,
+    "0.5": 0.2005,
+    "0.71": 0.1697,
+    "1.0": 0.25,
+    "1.41": 0.1426,
+    "2.0": 0.0815,
+    "2.83": 0.0389
+   },
+   "sorensen": 0.625,
+   "cuaca_mulai": {
+    "t": "2025-08-14T13:00",
+    "ws": 16.0,
+    "wd": 84,
+    "suhu": 31.0,
+    "rh": 44,
+    "hujan": 0.0,
+    "m1": 6.6,
+    "ros_rumput": 13.38
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0,
+    "31": 0.1875,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.8125
+   },
+   "n_titik_skor": 7,
+   "galat_waktu_jam": 0.42,
+   "titik_cocok_persen": 85.7,
+   "titik_tak_tercapai": 0,
+   "masuk_tn": {
+    "lat": -8.11432,
+    "lon": 118.01009,
+    "t": "2025-08-15T13:20",
+    "resort": "Resort Kawinda Toi",
+    "arah": "selatan"
+   },
+   "laju": {
+    "rata": 0.94,
+    "kepala": 2.07,
+    "n": 16,
+    "jam": [
+     [
+      13,
+      1.25,
+      2.35,
+      10
+     ],
+     [
+      14,
+      0.43,
+      0.51,
+      6
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B030": {
+     "tercapai": 100.0,
+     "awal": "2025-08-15T13:22",
+     "tengah": "2025-08-15T13:51",
+     "akhir": "2025-08-15T14:43"
+    }
+   },
+   "detik": 7.5,
+   "sidik": "7fa60b2ebdbe",
+   "mutu": "baik"
+  },
+  {
+   "id": "K20250815-0038",
+   "deteksi_awal": "2025-08-15T00:38",
+   "deteksi_akhir": "2025-08-15T01:01",
+   "n_titik": 7,
+   "n_lintasan": 2,
+   "sensor": {
+    "SNPP": 5,
+    "NOAA20": 2
+   },
+   "luas_ha": 3.7,
+   "tn_persen": 100.0,
+   "resort": "Resort Oi Katupa",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B043"
+   ],
+   "t_mulai": "2025-08-14T12:15",
+   "t_mulai_p05": "2025-08-14T11:05",
+   "t_mulai_p50": "2025-08-14T13:22",
+   "t_mulai_p95": "2025-08-14T20:05",
+   "jam_sebelum_deteksi": 12.38,
+   "jam_hari": [
+    0.0,
+    0.0,
+    0.0005,
+    0.0011,
+    0.0011,
+    0.0011,
+    0.0005,
+    0.0,
+    0.0,
+    0.0,
+    0.0184,
+    0.1616,
+    0.2153,
+    0.1987,
+    0.1558,
+    0.0035,
+    0.0025,
+    0.0012,
+    0.0816,
+    0.0933,
+    0.0508,
+    0.0127,
+    0.0004,
+    0.0
+   ],
+   "asal": {
+    "lat": -8.16923,
+    "lon": 118.0753,
+    "x": 618455.0,
+    "y": 9096835.0,
+    "di_tn": true,
+    "resort": "Resort Oi Katupa",
+    "jalur": {
+     "Jalur Eksplorasi": {
+      "jarak_m": 320,
+      "nama": "Mada Oi To'i 03"
+     },
+     "Jalur Patroli": {
+      "jarak_m": 397,
+      "nama": "Mada Oi To'i 01"
+     },
+     "Jalan Lain": {
+      "jarak_m": 4324,
+      "nama": "Sanggar Agro 01"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 8817,
+      "nama": "Jalur Pendakian Kawinda To'i"
+     }
+    },
+    "fuel": 161,
+    "elev": 635
+   },
+   "jarak_ke_titik_pertama_m": 95,
+   "arah_rambat": 44,
+   "arah_rambat_teks": "timur laut",
+   "api_datang_dari": "barat daya",
+   "pusat_areal": [
+    -8.16533,
+    118.07905
+   ],
+   "jarak_ke_pusat_m": 597,
+   "k": 0.66,
+   "k_p05": 0.523,
+   "k_p50": 0.92,
+   "k_p95": 0.931,
+   "k_layar": {
+    "0.469": 0.0123,
+    "0.66": 0.2736,
+    "0.931": 0.7141
+   },
+   "sorensen": 0.0,
+   "cuaca_mulai": {
+    "t": "2025-08-14T12:00",
+    "ws": 16.0,
+    "wd": 104,
+    "suhu": 30.0,
+    "rh": 40,
+    "hujan": 0.0,
+    "m1": 8.1,
+    "ros_rumput": 14.01
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.1951,
+    "31": 0.6829,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.122
+   },
+   "n_titik_skor": 6,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": null,
+   "bidang_tiba": {
+    "2025-B043": {
+     "tercapai": 0.0
+    }
+   },
+   "detik": 3.2,
+   "sidik": "5d39eb42661c",
+   "mutu": "rendah"
+  },
+  {
+   "id": "K20250815-1248",
+   "deteksi_awal": "2025-08-15T12:48",
+   "deteksi_akhir": "2025-08-15T12:48",
+   "n_titik": 3,
+   "n_lintasan": 1,
+   "sensor": {
+    "NOAA21": 3
+   },
+   "luas_ha": 113.0,
+   "tn_persen": 100.0,
+   "resort": "Resort Piong",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B008",
+    "2025-B031"
+   ],
+   "t_mulai": "2025-08-15T08:00",
+   "t_mulai_p05": "2025-08-15T05:29",
+   "t_mulai_p50": "2025-08-15T08:33",
+   "t_mulai_p95": "2025-08-15T10:43",
+   "jam_sebelum_deteksi": 4.8,
+   "jam_hari": [
+    0.0049,
+    0.0049,
+    0.0033,
+    0.0024,
+    0.0006,
+    0.0317,
+    0.0633,
+    0.1868,
+    0.2422,
+    0.2164,
+    0.1859,
+    0.0368,
+    0.0009,
+    0.0018,
+    0.0023,
+    0.0036,
+    0.0036,
+    0.0026,
+    0.0015,
+    0.0,
+    0.0,
+    0.0004,
+    0.0015,
+    0.0027
+   ],
+   "asal": {
+    "lat": -8.28413,
+    "lon": 118.02822,
+    "x": 613235.0,
+    "y": 9084145.0,
+    "di_tn": true,
+    "resort": "Resort Piong",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 475,
+      "nama": "Sera Nae 01"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 1091,
+      "nama": "Oi Jara"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 1512,
+      "nama": "Jalur Pendakian Piong"
+     },
+     "Jalan Lain": {
+      "jarak_m": 16346,
+      "nama": "Karyasari 01"
+     }
+    },
+    "fuel": 31,
+    "elev": 1734
+   },
+   "jarak_ke_titik_pertama_m": 411,
+   "arah_rambat": 235,
+   "arah_rambat_teks": "barat daya",
+   "api_datang_dari": "timur laut",
+   "pusat_areal": [
+    -8.28721,
+    118.02382
+   ],
+   "jarak_ke_pusat_m": 592,
+   "k": 0.69,
+   "k_p05": 0.49,
+   "k_p50": 0.69,
+   "k_p95": 0.973,
+   "k_layar": {
+    "0.49": 0.2038,
+    "0.69": 0.4342,
+    "0.973": 0.362
+   },
+   "sorensen": 0.475,
+   "cuaca_mulai": {
+    "t": "2025-08-15T08:00",
+    "ws": 4.0,
+    "wd": 146,
+    "suhu": 16.0,
+    "rh": 76,
+    "hujan": 0.0,
+    "m1": 13.9,
+    "ros_rumput": 2.45
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.008,
+    "31": 0.992,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0
+   },
+   "n_titik_skor": 3,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 3.73,
+    "kepala": 5.94,
+    "n": 856,
+    "jam": [
+     [
+      9,
+      1.93,
+      2.62,
+      33
+     ],
+     [
+      10,
+      3.02,
+      3.85,
+      118
+     ],
+     [
+      11,
+      4.29,
+      5.83,
+      271
+     ],
+     [
+      12,
+      4.7,
+      6.77,
+      225
+     ],
+     [
+      13,
+      3.17,
+      4.93,
+      123
+     ],
+     [
+      14,
+      1.92,
+      2.28,
+      83
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B008": {
+     "tercapai": 36.2,
+     "awal": "2025-08-15T12:53",
+     "tengah": "2025-08-15T13:32",
+     "akhir": "2025-08-15T14:42"
+    },
+    "2025-B031": {
+     "tercapai": 100.0,
+     "awal": "2025-08-15T10:19",
+     "tengah": "2025-08-15T11:38",
+     "akhir": "2025-08-15T12:28"
+    }
+   },
+   "detik": 4.5,
+   "sidik": "79e3b5a82bd2",
+   "mutu": "sedang"
+  },
+  {
+   "id": "K20250826-1308",
+   "deteksi_awal": "2025-08-26T13:08",
+   "deteksi_akhir": "2025-08-27T01:27",
+   "n_titik": 2,
+   "n_lintasan": 2,
+   "sensor": {
+    "SNPP": 1,
+    "NOAA21": 1
+   },
+   "luas_ha": 50.7,
+   "tn_persen": 100.0,
+   "resort": "Resort Doroncanga",
+   "desa": null,
+   "tahap": "bebas",
+   "bidang": [
+    "2025-B010",
+    "2025-B047"
+   ],
+   "t_mulai": "2025-08-26T07:45",
+   "t_mulai_p05": "2025-08-25T21:58",
+   "t_mulai_p50": "2025-08-26T07:26",
+   "t_mulai_p95": "2025-08-26T10:15",
+   "jam_sebelum_deteksi": 5.38,
+   "jam_hari": [
+    0.0039,
+    0.0049,
+    0.0157,
+    0.0283,
+    0.0238,
+    0.1009,
+    0.1308,
+    0.1848,
+    0.1951,
+    0.1235,
+    0.085,
+    0.0138,
+    0.0002,
+    0.0002,
+    0.0003,
+    0.0003,
+    0.0003,
+    0.0001,
+    0.0002,
+    0.003,
+    0.0216,
+    0.022,
+    0.0221,
+    0.0192
+   ],
+   "asal": {
+    "lat": -8.28064,
+    "lon": 118.01023,
+    "x": 611255.0,
+    "y": 9084535.0,
+    "di_tn": true,
+    "resort": "Resort Doroncanga",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 2000,
+      "nama": "Doro Mbolo 03"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 2047,
+      "nama": "Oi Jara"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 2105,
+      "nama": "Jalur Pendakian Piong"
+     },
+     "Jalan Lain": {
+      "jarak_m": 14863,
+      "nama": "Karyasari 01"
+     }
+    },
+    "fuel": 31,
+    "elev": 2033
+   },
+   "jarak_ke_titik_pertama_m": 638,
+   "arah_rambat": 357,
+   "arah_rambat_teks": "utara",
+   "api_datang_dari": "selatan",
+   "pusat_areal": [
+    -8.2774,
+    118.01007
+   ],
+   "jarak_ke_pusat_m": 359,
+   "k": 0.71,
+   "k_p05": 0.35,
+   "k_p50": 0.71,
+   "k_p95": 1.0,
+   "k_layar": {
+    "0.35": 0.0454,
+    "0.5": 0.0844,
+    "0.71": 0.1446,
+    "1.0": 0.2116,
+    "1.41": 0.219,
+    "2.0": 0.1762,
+    "2.83": 0.1189
+   },
+   "sorensen": 0.696,
+   "cuaca_mulai": {
+    "t": "2025-08-26T07:00",
+    "ws": 6.0,
+    "wd": 148,
+    "suhu": 14.0,
+    "rh": 99,
+    "hujan": 0.5,
+    "m1": 30.6,
+    "ros_rumput": 0.0
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.4831,
+    "31": 0.5169,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0
+   },
+   "n_titik_skor": 2,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 1.98,
+    "kepala": 3.42,
+    "n": 563,
+    "jam": [
+     [
+      8,
+      1.9,
+      2.84,
+      15
+     ],
+     [
+      9,
+      2.21,
+      3.59,
+      75
+     ],
+     [
+      10,
+      2.43,
+      4.0,
+      166
+     ],
+     [
+      11,
+      2.07,
+      3.93,
+      139
+     ],
+     [
+      12,
+      1.66,
+      2.4,
+      69
+     ],
+     [
+      13,
+      1.52,
+      1.96,
+      37
+     ],
+     [
+      14,
+      1.29,
+      1.51,
+      9
+     ],
+     [
+      15,
+      1.34,
+      1.74,
+      8
+     ],
+     [
+      16,
+      1.42,
+      1.84,
+      10
+     ],
+     [
+      17,
+      0.99,
+      1.34,
+      13
+     ],
+     [
+      18,
+      0.53,
+      0.62,
+      9
+     ],
+     [
+      19,
+      0.43,
+      0.52,
+      5
+     ],
+     [
+      20,
+      0.44,
+      0.55,
+      5
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B010": {
+     "tercapai": 100.0,
+     "awal": "2025-08-26T11:05",
+     "tengah": "2025-08-26T11:25",
+     "akhir": "2025-08-26T11:46"
+    },
+    "2025-B047": {
+     "tercapai": 100.0,
+     "awal": "2025-08-26T09:33",
+     "tengah": "2025-08-26T11:00",
+     "akhir": "2025-08-26T14:55"
+    }
+   },
+   "detik": 5.5,
+   "sidik": "cbbe45741f8b",
+   "mutu": "baik"
+  },
+  {
+   "id": "K20250826-1308-c",
+   "deteksi_awal": "2025-08-26T13:08",
+   "deteksi_akhir": "2025-08-30T13:56",
+   "n_titik": 73,
+   "n_lintasan": 13,
+   "sensor": {
+    "SNPP": 18,
+    "NOAA20": 27,
+    "NOAA21": 28
+   },
+   "luas_ha": 160.6,
+   "tn_persen": 100.0,
+   "resort": "Resort Oi Katupa",
+   "desa": null,
+   "tahap": "bebas",
+   "bidang": [
+    "2025-B003",
+    "2025-B038",
+    "2025-B045"
+   ],
+   "t_mulai": "2025-08-26T05:15",
+   "t_mulai_p05": "2025-08-25T18:31",
+   "t_mulai_p50": "2025-08-26T01:23",
+   "t_mulai_p95": "2025-08-26T04:55",
+   "jam_sebelum_deteksi": 7.88,
+   "jam_hari": [
+    0.1126,
+    0.142,
+    0.136,
+    0.1044,
+    0.1244,
+    0.0607,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0122,
+    0.0638,
+    0.085,
+    0.0942,
+    0.0646,
+    0.0,
+    0.0
+   ],
+   "asal": {
+    "lat": -8.22979,
+    "lon": 118.15526,
+    "x": 627245.0,
+    "y": 9090115.0,
+    "di_tn": false,
+    "resort": null,
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 895,
+      "nama": "Pondok HTI"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 6728,
+      "nama": "Jalur Pendakian Piong"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 9284,
+      "nama": "So Tuka"
+     },
+     "Jalan Lain": {
+      "jarak_m": 9605,
+      "nama": "Sanggar Agro 01"
+     }
+    },
+    "fuel": 161,
+    "elev": 98
+   },
+   "jarak_ke_titik_pertama_m": 49,
+   "arah_rambat": 277,
+   "arah_rambat_teks": "barat",
+   "api_datang_dari": "timur",
+   "pusat_areal": [
+    -8.22711,
+    118.1319
+   ],
+   "jarak_ke_pusat_m": 2591,
+   "k": 0.35,
+   "k_p05": 0.35,
+   "k_p50": 0.35,
+   "k_p95": 0.35,
+   "k_layar": {
+    "0.35": 0.991,
+    "0.5": 0.0011,
+    "0.71": 0.0015,
+    "1.0": 0.0003,
+    "1.41": 0.0006,
+    "2.0": 0.0015,
+    "2.83": 0.0041
+   },
+   "sorensen": 0.032,
+   "cuaca_mulai": {
+    "t": "2025-08-26T05:00",
+    "ws": 14.0,
+    "wd": 222,
+    "suhu": 24.0,
+    "rh": 76,
+    "hujan": 0.0,
+    "m1": 14.9,
+    "ros_rumput": 5.92
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.1816,
+    "31": 0.7253,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0931
+   },
+   "n_titik_skor": 16,
+   "galat_waktu_jam": 7.98,
+   "titik_cocok_persen": 50.0,
+   "titik_tak_tercapai": 0,
+   "masuk_tn": {
+    "lat": -8.21053,
+    "lon": 118.15276,
+    "t": "2025-08-26T16:18",
+    "resort": "Resort Oi Katupa",
+    "arah": "utara"
+   },
+   "laju": {
+    "rata": 0.98,
+    "kepala": 1.56,
+    "n": 1730,
+    "jam": [
+     [
+      0,
+      0.57,
+      0.67,
+      51
+     ],
+     [
+      1,
+      0.54,
+      0.63,
+      47
+     ],
+     [
+      2,
+      0.56,
+      0.63,
+      49
+     ],
+     [
+      3,
+      0.54,
+      0.64,
+      44
+     ],
+     [
+      4,
+      0.59,
+      0.67,
+      58
+     ],
+     [
+      5,
+      0.58,
+      0.66,
+      45
+     ],
+     [
+      6,
+      0.56,
+      0.65,
+      46
+     ],
+     [
+      7,
+      0.59,
+      0.7,
+      45
+     ],
+     [
+      8,
+      0.73,
+      0.97,
+      55
+     ],
+     [
+      9,
+      0.87,
+      1.15,
+      77
+     ],
+     [
+      10,
+      0.97,
+      1.3,
+      77
+     ],
+     [
+      11,
+      1.04,
+      1.44,
+      83
+     ],
+     [
+      12,
+      1.29,
+      1.64,
+      116
+     ],
+     [
+      13,
+      1.27,
+      2.18,
+      138
+     ],
+     [
+      14,
+      1.39,
+      1.94,
+      128
+     ],
+     [
+      15,
+      1.7,
+      2.55,
+      144
+     ],
+     [
+      16,
+      1.27,
+      1.97,
+      104
+     ],
+     [
+      17,
+      1.03,
+      1.47,
+      101
+     ],
+     [
+      18,
+      0.84,
+      1.08,
+      76
+     ],
+     [
+      19,
+      0.72,
+      0.93,
+      55
+     ],
+     [
+      20,
+      0.67,
+      0.79,
+      45
+     ],
+     [
+      21,
+      0.61,
+      0.73,
+      50
+     ],
+     [
+      22,
+      0.57,
+      0.68,
+      47
+     ],
+     [
+      23,
+      0.57,
+      0.67,
+      49
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B003": {
+     "tercapai": 100.0,
+     "awal": "2025-08-28T12:59",
+     "tengah": "2025-08-28T16:58",
+     "akhir": "2025-08-29T04:31"
+    },
+    "2025-B038": {
+     "tercapai": 100.0,
+     "awal": "2025-08-28T13:41",
+     "tengah": "2025-08-28T16:16",
+     "akhir": "2025-08-28T21:01"
+    },
+    "2025-B045": {
+     "tercapai": 96.0,
+     "awal": "2025-08-27T13:37",
+     "tengah": "2025-08-28T05:08",
+     "akhir": "2025-08-29T04:52"
+    }
+   },
+   "detik": 33.9,
+   "sidik": "ae86aea07be4",
+   "mutu": "rendah"
+  },
+  {
+   "id": "K20250826-1308-d",
+   "deteksi_awal": "2025-08-26T13:08",
+   "deteksi_akhir": "2025-08-26T13:31",
+   "n_titik": 3,
+   "n_lintasan": 2,
+   "sensor": {
+    "SNPP": 1,
+    "NOAA20": 2
+   },
+   "luas_ha": 22.6,
+   "tn_persen": 100.0,
+   "resort": "Resort Oi Katupa",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B041"
+   ],
+   "t_mulai": "2025-08-25T20:45",
+   "t_mulai_p05": "2025-08-25T21:35",
+   "t_mulai_p50": "2025-08-26T00:55",
+   "t_mulai_p95": "2025-08-26T08:01",
+   "jam_sebelum_deteksi": 16.38,
+   "jam_hari": [
+    0.1859,
+    0.1511,
+    0.1333,
+    0.0427,
+    0.0254,
+    0.0216,
+    0.0346,
+    0.0432,
+    0.0301,
+    0.022,
+    0.0025,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0025,
+    0.0141,
+    0.0519,
+    0.0694,
+    0.1696
+   ],
+   "asal": {
+    "lat": -8.20506,
+    "lon": 118.07023,
+    "x": 617885.0,
+    "y": 9092875.0,
+    "di_tn": true,
+    "resort": "Resort Oi Katupa",
+    "jalur": {
+     "Jalur Eksplorasi": {
+      "jarak_m": 2590,
+      "nama": "Mada Oi To'i 03"
+     },
+     "Jalur Patroli": {
+      "jarak_m": 3020,
+      "nama": "So Tuka"
+     },
+     "Jalan Lain": {
+      "jarak_m": 7440,
+      "nama": "Sanggar Agro 01"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 7586,
+      "nama": "Jalur Pendakian Piong"
+     }
+    },
+    "fuel": 31,
+    "elev": 1543
+   },
+   "jarak_ke_titik_pertama_m": 567,
+   "arah_rambat": 289,
+   "arah_rambat_teks": "barat",
+   "api_datang_dari": "timur",
+   "pusat_areal": [
+    -8.20205,
+    118.06133
+   ],
+   "jarak_ke_pusat_m": 1035,
+   "k": 0.69,
+   "k_p05": 0.49,
+   "k_p50": 0.69,
+   "k_p95": 0.973,
+   "k_layar": {
+    "0.49": 0.2811,
+    "0.69": 0.4328,
+    "0.973": 0.2861
+   },
+   "sorensen": 0.239,
+   "cuaca_mulai": {
+    "t": "2025-08-25T20:00",
+    "ws": 6.0,
+    "wd": 161,
+    "suhu": 15.0,
+    "rh": 99,
+    "hujan": 0.0,
+    "m1": 28.4,
+    "ros_rumput": 1.11
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0159,
+    "31": 0.8486,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.1355
+   },
+   "n_titik_skor": 3,
+   "galat_waktu_jam": 0.58,
+   "titik_cocok_persen": 66.7,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 2.22,
+    "kepala": 4.23,
+    "n": 221,
+    "jam": [
+     [
+      6,
+      0.73,
+      1.04,
+      6
+     ],
+     [
+      7,
+      0.3,
+      0.43,
+      4
+     ],
+     [
+      8,
+      0.35,
+      0.54,
+      8
+     ],
+     [
+      9,
+      1.76,
+      3.91,
+      25
+     ],
+     [
+      10,
+      2.47,
+      4.78,
+      42
+     ],
+     [
+      11,
+      1.65,
+      2.78,
+      19
+     ],
+     [
+      12,
+      2.72,
+      3.79,
+      16
+     ],
+     [
+      13,
+      2.24,
+      3.1,
+      19
+     ],
+     [
+      14,
+      2.33,
+      3.7,
+      21
+     ],
+     [
+      15,
+      3.29,
+      4.42,
+      50
+     ],
+     [
+      22,
+      0.44,
+      0.94,
+      5
+     ],
+     [
+      23,
+      0.05,
+      0.08,
+      3
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B041": {
+     "tercapai": 88.0,
+     "awal": "2025-08-26T08:18",
+     "tengah": "2025-08-26T11:36",
+     "akhir": "2025-08-26T15:34"
+    }
+   },
+   "detik": 2.6,
+   "sidik": "d97afb4c0580",
+   "mutu": "rendah"
+  },
+  {
+   "id": "K20250828-1345-b",
+   "deteksi_awal": "2025-08-28T13:45",
+   "deteksi_akhir": "2025-08-28T13:45",
+   "n_titik": 2,
+   "n_lintasan": 1,
+   "sensor": {
+    "NOAA21": 2
+   },
+   "luas_ha": 391.1,
+   "tn_persen": 100.0,
+   "resort": "Resort Oi Katupa",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B040"
+   ],
+   "t_mulai": "2025-08-28T03:30",
+   "t_mulai_p05": "2025-08-27T23:49",
+   "t_mulai_p50": "2025-08-28T06:01",
+   "t_mulai_p95": "2025-08-28T12:32",
+   "jam_sebelum_deteksi": 10.25,
+   "jam_hari": [
+    0.0633,
+    0.0678,
+    0.0621,
+    0.0915,
+    0.0786,
+    0.071,
+    0.0661,
+    0.0133,
+    0.01,
+    0.0394,
+    0.1065,
+    0.1441,
+    0.1059,
+    0.0329,
+    0.0016,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0101,
+    0.0357
+   ],
+   "asal": {
+    "lat": -8.18641,
+    "lon": 118.04485,
+    "x": 615095.0,
+    "y": 9094945.0,
+    "di_tn": true,
+    "resort": "Resort Oi Katupa",
+    "jalur": {
+     "Jalur Eksplorasi": {
+      "jarak_m": 2430,
+      "nama": "Ngguwu Rope"
+     },
+     "Jalur Patroli": {
+      "jarak_m": 2996,
+      "nama": "Mada Oi To'i 01"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 6708,
+      "nama": "Jalur Pendakian Kawinda To'i"
+     },
+     "Jalan Lain": {
+      "jarak_m": 8178,
+      "nama": "Sanggar Agro 01"
+     }
+    },
+    "fuel": 31,
+    "elev": 1551
+   },
+   "jarak_ke_titik_pertama_m": 407,
+   "arah_rambat": 106,
+   "arah_rambat_teks": "timur",
+   "api_datang_dari": "barat",
+   "pusat_areal": [
+    -8.18858,
+    118.05279
+   ],
+   "jarak_ke_pusat_m": 907,
+   "k": 0.67,
+   "k_p05": 0.476,
+   "k_p50": 0.67,
+   "k_p95": 0.945,
+   "k_layar": {
+    "0.476": 0.1192,
+    "0.67": 0.4307,
+    "0.945": 0.4501
+   },
+   "sorensen": 0.378,
+   "cuaca_mulai": {
+    "t": "2025-08-28T03:00",
+    "ws": 2.0,
+    "wd": 61,
+    "suhu": 14.0,
+    "rh": 89,
+    "hujan": 0.0,
+    "m1": 22.8,
+    "ros_rumput": 2.73
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.1503,
+    "31": 0.777,
+    "32": 0.0002,
+    "33": 0.0,
+    "lain": 0.0725
+   },
+   "n_titik_skor": 2,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 2.49,
+    "kepala": 5.84,
+    "n": 1598,
+    "jam": [
+     [
+      3,
+      2.03,
+      2.49,
+      8
+     ],
+     [
+      4,
+      1.16,
+      1.74,
+      38
+     ],
+     [
+      5,
+      0.84,
+      1.38,
+      39
+     ],
+     [
+      6,
+      0.68,
+      1.09,
+      36
+     ],
+     [
+      7,
+      1.32,
+      2.68,
+      63
+     ],
+     [
+      8,
+      1.83,
+      3.85,
+      93
+     ],
+     [
+      9,
+      0.86,
+      1.2,
+      82
+     ],
+     [
+      10,
+      1.01,
+      1.48,
+      99
+     ],
+     [
+      11,
+      1.36,
+      1.93,
+      175
+     ],
+     [
+      12,
+      3.54,
+      9.85,
+      347
+     ],
+     [
+      13,
+      3.98,
+      7.93,
+      443
+     ],
+     [
+      14,
+      1.34,
+      2.17,
+      111
+     ],
+     [
+      15,
+      0.83,
+      1.3,
+      64
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B040": {
+     "tercapai": 36.8,
+     "awal": "2025-08-28T07:43",
+     "tengah": "2025-08-28T12:36",
+     "akhir": "2025-08-28T14:06"
+    }
+   },
+   "detik": 8.2,
+   "sidik": "c01fa055e2af",
+   "mutu": "sedang"
+  },
+  {
+   "id": "K20250830-1307",
+   "deteksi_awal": "2025-08-30T13:07",
+   "deteksi_akhir": "2025-08-30T13:56",
+   "n_titik": 10,
+   "n_lintasan": 3,
+   "sensor": {
+    "NOAA21": 2,
+    "SNPP": 5,
+    "NOAA20": 3
+   },
+   "luas_ha": 94.4,
+   "tn_persen": 100.0,
+   "resort": "Resort Piong",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B046"
+   ],
+   "t_mulai": "2025-08-30T09:45",
+   "t_mulai_p05": "2025-08-30T06:03",
+   "t_mulai_p50": "2025-08-30T09:41",
+   "t_mulai_p95": "2025-08-30T12:01",
+   "jam_sebelum_deteksi": 3.37,
+   "jam_hari": [
+    0.0009,
+    0.004,
+    0.0048,
+    0.0055,
+    0.0093,
+    0.018,
+    0.0564,
+    0.0876,
+    0.152,
+    0.1979,
+    0.2206,
+    0.1748,
+    0.0665,
+    0.0014,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0003
+   ],
+   "asal": {
+    "lat": -8.34453,
+    "lon": 118.16105,
+    "x": 627845.0,
+    "y": 9077425.0,
+    "di_tn": true,
+    "resort": "Resort Piong",
+    "jalur": {
+     "Jalur Eksplorasi": {
+      "jarak_m": 974,
+      "nama": "Uma Ani Piong"
+     },
+     "Jalur Patroli": {
+      "jarak_m": 1310,
+      "nama": "So Lompa 01"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 5508,
+      "nama": "Jalur Pendakian Piong"
+     },
+     "Jalan Lain": {
+      "jarak_m": 7252,
+      "nama": "Oi Saro 02"
+     }
+    },
+    "fuel": 31,
+    "elev": 279
+   },
+   "jarak_ke_titik_pertama_m": 139,
+   "arah_rambat": 133,
+   "arah_rambat_teks": "tenggara",
+   "api_datang_dari": "barat laut",
+   "pusat_areal": [
+    -8.34472,
+    118.16125
+   ],
+   "jarak_ke_pusat_m": 30,
+   "k": 0.69,
+   "k_p05": 0.49,
+   "k_p50": 0.69,
+   "k_p95": 0.973,
+   "k_layar": {
+    "0.49": 0.1301,
+    "0.69": 0.4096,
+    "0.973": 0.4603
+   },
+   "sorensen": 0.672,
+   "cuaca_mulai": {
+    "t": "2025-08-30T09:00",
+    "ws": 11.0,
+    "wd": 195,
+    "suhu": 26.0,
+    "rh": 64,
+    "hujan": 0.0,
+    "m1": 8.7,
+    "ros_rumput": 6.65
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0,
+    "31": 0.9361,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0639
+   },
+   "n_titik_skor": 9,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 2.83,
+    "kepala": 4.92,
+    "n": 944,
+    "jam": [
+     [
+      9,
+      3.07,
+      4.03,
+      5
+     ],
+     [
+      10,
+      2.21,
+      3.36,
+      80
+     ],
+     [
+      11,
+      2.86,
+      4.36,
+      232
+     ],
+     [
+      12,
+      3.06,
+      5.99,
+      220
+     ],
+     [
+      13,
+      3.26,
+      5.92,
+      199
+     ],
+     [
+      14,
+      2.62,
+      4.73,
+      163
+     ],
+     [
+      15,
+      1.62,
+      2.01,
+      45
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B046": {
+     "tercapai": 90.0,
+     "awal": "2025-08-30T11:03",
+     "tengah": "2025-08-30T12:33",
+     "akhir": "2025-08-30T14:28"
+    }
+   },
+   "detik": 4.7,
+   "sidik": "538d883231b3",
+   "mutu": "baik"
+  },
+  {
+   "id": "K20250831-0039",
+   "deteksi_awal": "2025-08-31T00:39",
+   "deteksi_akhir": "2025-08-31T13:37",
+   "n_titik": 7,
+   "n_lintasan": 5,
+   "sensor": {
+    "SNPP": 1,
+    "NOAA20": 2,
+    "NOAA21": 4
+   },
+   "luas_ha": 51.9,
+   "tn_persen": 100.0,
+   "resort": "Resort Oi Katupa",
+   "desa": null,
+   "tahap": "bebas",
+   "bidang": [
+    "2025-B076"
+   ],
+   "t_mulai": "2025-08-30T12:30",
+   "t_mulai_p05": "2025-08-30T10:26",
+   "t_mulai_p50": "2025-08-30T13:20",
+   "t_mulai_p95": "2025-08-30T20:13",
+   "jam_sebelum_deteksi": 12.15,
+   "jam_hari": [
+    0.0004,
+    0.0036,
+    0.0043,
+    0.0049,
+    0.0066,
+    0.0043,
+    0.0039,
+    0.0033,
+    0.0009,
+    0.0,
+    0.0554,
+    0.1372,
+    0.1938,
+    0.1786,
+    0.047,
+    0.054,
+    0.0827,
+    0.0566,
+    0.048,
+    0.0542,
+    0.0307,
+    0.0202,
+    0.0082,
+    0.0011
+   ],
+   "asal": {
+    "lat": -8.17779,
+    "lon": 118.12107,
+    "x": 623495.0,
+    "y": 9095875.0,
+    "di_tn": true,
+    "resort": "Resort Oi Katupa",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 543,
+      "nama": "Oi Katupa 07"
+     },
+     "Jalan Lain": {
+      "jarak_m": 3047,
+      "nama": "Sanggar Agro 01"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 3054,
+      "nama": "So Karano"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 10687,
+      "nama": "Jalur Pendakian Piong"
+     }
+    },
+    "fuel": 31,
+    "elev": 327
+   },
+   "jarak_ke_titik_pertama_m": 300,
+   "arah_rambat": 153,
+   "arah_rambat_teks": "tenggara",
+   "api_datang_dari": "barat laut",
+   "pusat_areal": [
+    -8.18381,
+    118.1242
+   ],
+   "jarak_ke_pusat_m": 749,
+   "k": 0.5,
+   "k_p05": 0.362,
+   "k_p50": 0.495,
+   "k_p95": 1.41,
+   "k_layar": {
+    "0.35": 0.012,
+    "0.5": 0.1074,
+    "0.71": 0.1506,
+    "1.0": 0.238,
+    "1.41": 0.3035,
+    "2.0": 0.1455,
+    "2.83": 0.043
+   },
+   "sorensen": 0.042,
+   "cuaca_mulai": {
+    "t": "2025-08-30T12:00",
+    "ws": 11.0,
+    "wd": 99,
+    "suhu": 26.0,
+    "rh": 44,
+    "hujan": 0.0,
+    "m1": 3.8,
+    "ros_rumput": 10.72
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0312,
+    "31": 0.9116,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0572
+   },
+   "n_titik_skor": 7,
+   "galat_waktu_jam": 2.39,
+   "titik_cocok_persen": 57.1,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 1.44,
+    "kepala": 1.98,
+    "n": 559,
+    "jam": [
+     [
+      6,
+      2.33,
+      3.6,
+      18
+     ],
+     [
+      7,
+      1.28,
+      2.03,
+      37
+     ],
+     [
+      8,
+      1.02,
+      1.23,
+      51
+     ],
+     [
+      9,
+      1.47,
+      2.26,
+      84
+     ],
+     [
+      10,
+      1.31,
+      1.6,
+      73
+     ],
+     [
+      11,
+      1.38,
+      1.7,
+      61
+     ],
+     [
+      12,
+      1.39,
+      1.66,
+      56
+     ],
+     [
+      13,
+      1.85,
+      2.24,
+      61
+     ],
+     [
+      14,
+      1.77,
+      2.7,
+      75
+     ],
+     [
+      15,
+      0.96,
+      1.13,
+      23
+     ],
+     [
+      16,
+      1.0,
+      1.46,
+      12
+     ],
+     [
+      17,
+      0.49,
+      0.62,
+      5
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B076": {
+     "tercapai": 96.9,
+     "awal": "2025-08-31T07:23",
+     "tengah": "2025-08-31T10:51",
+     "akhir": "2025-08-31T14:25"
+    }
+   },
+   "detik": 136.8,
+   "sidik": "0178fba5dc87",
+   "mutu": "rendah"
+  },
+  {
+   "id": "K20250901-1318",
+   "deteksi_awal": "2025-09-01T13:18",
+   "deteksi_akhir": "2025-09-01T14:10",
+   "n_titik": 4,
+   "n_lintasan": 2,
+   "sensor": {
+    "NOAA20": 3,
+    "NOAA21": 1
+   },
+   "luas_ha": 31.0,
+   "tn_persen": 100.0,
+   "resort": "Resort Doro Tabe",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B069"
+   ],
+   "t_mulai": "2025-09-01T06:30",
+   "t_mulai_p05": "2025-09-01T04:52",
+   "t_mulai_p50": "2025-09-01T07:27",
+   "t_mulai_p95": "2025-09-01T09:39",
+   "jam_sebelum_deteksi": 6.8,
+   "jam_hari": [
+    0.0022,
+    0.0043,
+    0.0065,
+    0.008,
+    0.0202,
+    0.0883,
+    0.2078,
+    0.2395,
+    0.2297,
+    0.1627,
+    0.0284,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0002,
+    0.0009,
+    0.0015
+   ],
+   "asal": {
+    "lat": -8.36257,
+    "lon": 118.01698,
+    "x": 611975.0,
+    "y": 9075475.0,
+    "di_tn": true,
+    "resort": "Resort Doro Tabe",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 616,
+      "nama": "Doro Saha 01"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 2366,
+      "nama": "Subarno 01"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 4609,
+      "nama": "Jalur Pendakian Doroncanga"
+     },
+     "Jalan Lain": {
+      "jarak_m": 13018,
+      "nama": "Karyasari 01"
+     }
+    },
+    "fuel": 31,
+    "elev": 694
+   },
+   "jarak_ke_titik_pertama_m": 128,
+   "arah_rambat": 353,
+   "arah_rambat_teks": "utara",
+   "api_datang_dari": "selatan",
+   "pusat_areal": [
+    -8.36125,
+    118.01682
+   ],
+   "jarak_ke_pusat_m": 147,
+   "k": 0.69,
+   "k_p05": 0.49,
+   "k_p50": 0.69,
+   "k_p95": 0.973,
+   "k_layar": {
+    "0.49": 0.1548,
+    "0.69": 0.4173,
+    "0.973": 0.4279
+   },
+   "sorensen": 0.693,
+   "cuaca_mulai": {
+    "t": "2025-09-01T06:00",
+    "ws": 4.0,
+    "wd": 50,
+    "suhu": 17.0,
+    "rh": 88,
+    "hujan": 0.0,
+    "m1": 18.7,
+    "ros_rumput": 1.05
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0,
+    "31": 0.9623,
+    "32": 0.0029,
+    "33": 0.0,
+    "lain": 0.0348
+   },
+   "n_titik_skor": 4,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 1.47,
+    "kepala": 2.78,
+    "n": 345,
+    "jam": [
+     [
+      7,
+      0.58,
+      0.71,
+      7
+     ],
+     [
+      8,
+      0.75,
+      1.05,
+      11
+     ],
+     [
+      9,
+      1.33,
+      2.69,
+      26
+     ],
+     [
+      10,
+      1.73,
+      3.03,
+      94
+     ],
+     [
+      11,
+      1.73,
+      2.87,
+      119
+     ],
+     [
+      12,
+      1.26,
+      2.01,
+      42
+     ],
+     [
+      13,
+      0.78,
+      0.95,
+      16
+     ],
+     [
+      14,
+      0.76,
+      0.93,
+      14
+     ],
+     [
+      15,
+      0.8,
+      0.94,
+      9
+     ],
+     [
+      16,
+      1.08,
+      1.42,
+      6
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B069": {
+     "tercapai": 100.0,
+     "awal": "2025-09-01T09:49",
+     "tengah": "2025-09-01T11:17",
+     "akhir": "2025-09-01T13:42"
+    }
+   },
+   "detik": 133.4,
+   "sidik": "3d9355dfc0b1",
+   "mutu": "baik"
+  },
+  {
+   "id": "K20250901-1318-b",
+   "deteksi_awal": "2025-09-01T13:18",
+   "deteksi_akhir": "2025-09-01T13:18",
+   "n_titik": 1,
+   "n_lintasan": 1,
+   "sensor": {
+    "NOAA20": 1
+   },
+   "luas_ha": 79.2,
+   "tn_persen": 100.0,
+   "resort": "Resort Piong",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B022",
+    "2025-B023",
+    "2025-B067"
+   ],
+   "t_mulai": "2025-08-31T23:45",
+   "t_mulai_p05": "2025-08-31T22:00",
+   "t_mulai_p50": "2025-09-01T00:01",
+   "t_mulai_p95": "2025-09-01T01:31",
+   "jam_sebelum_deteksi": 13.55,
+   "jam_hari": [
+    0.3016,
+    0.2353,
+    0.0297,
+    0.0011,
+    0.0001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0257,
+    0.1459,
+    0.2606
+   ],
+   "asal": {
+    "lat": -8.36203,
+    "lon": 118.11451,
+    "x": 622715.0,
+    "y": 9075505.0,
+    "di_tn": true,
+    "resort": "Resort Piong",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 2299,
+      "nama": "So Lompa 01"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 3641,
+      "nama": "Uma Ani Piong"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 8073,
+      "nama": "Jalur Pendakian Piong"
+     },
+     "Jalan Lain": {
+      "jarak_m": 8190,
+      "nama": "So Tompo 01"
+     }
+    },
+    "fuel": 31,
+    "elev": 517
+   },
+   "jarak_ke_titik_pertama_m": 743,
+   "arah_rambat": 157,
+   "arah_rambat_teks": "tenggara",
+   "api_datang_dari": "barat laut",
+   "pusat_areal": [
+    -8.36361,
+    118.11518
+   ],
+   "jarak_ke_pusat_m": 190,
+   "k": 0.68,
+   "k_p05": 0.483,
+   "k_p50": 0.68,
+   "k_p95": 0.959,
+   "k_layar": {
+    "0.483": 0.194,
+    "0.68": 0.4395,
+    "0.959": 0.3665
+   },
+   "sorensen": 0.725,
+   "cuaca_mulai": {
+    "t": "2025-08-31T23:00",
+    "ws": 5.0,
+    "wd": 351,
+    "suhu": 21.0,
+    "rh": 80,
+    "hujan": 0.0,
+    "m1": 14.8,
+    "ros_rumput": 1.57
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0284,
+    "31": 0.7375,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.2341
+   },
+   "n_titik_skor": 1,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 1.49,
+    "kepala": 2.43,
+    "n": 825,
+    "jam": [
+     [
+      0,
+      1.06,
+      1.3,
+      14
+     ],
+     [
+      1,
+      1.07,
+      1.45,
+      37
+     ],
+     [
+      2,
+      1.64,
+      2.53,
+      94
+     ],
+     [
+      3,
+      1.84,
+      2.74,
+      140
+     ],
+     [
+      4,
+      1.42,
+      2.07,
+      150
+     ],
+     [
+      5,
+      1.13,
+      1.91,
+      112
+     ],
+     [
+      6,
+      1.16,
+      2.08,
+      83
+     ],
+     [
+      7,
+      1.23,
+      2.46,
+      50
+     ],
+     [
+      8,
+      0.94,
+      1.26,
+      43
+     ],
+     [
+      9,
+      2.19,
+      2.91,
+      41
+     ],
+     [
+      10,
+      3.24,
+      2.19,
+      34
+     ],
+     [
+      11,
+      1.06,
+      2.04,
+      14
+     ],
+     [
+      12,
+      0.47,
+      0.6,
+      5
+     ],
+     [
+      13,
+      0.35,
+      0.37,
+      4
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B022": {
+     "tercapai": 0.0
+    },
+    "2025-B023": {
+     "tercapai": 0.0
+    },
+    "2025-B067": {
+     "tercapai": 94.2,
+     "awal": "2025-09-01T02:22",
+     "tengah": "2025-09-01T04:45",
+     "akhir": "2025-09-01T09:21"
+    }
+   },
+   "detik": 4.1,
+   "sidik": "a09eefe2109b",
+   "mutu": "sedang"
+  },
+  {
+   "id": "K20250901-1318-c",
+   "deteksi_awal": "2025-09-01T13:18",
+   "deteksi_akhir": "2025-09-02T01:41",
+   "n_titik": 4,
+   "n_lintasan": 3,
+   "sensor": {
+    "NOAA20": 1,
+    "NOAA21": 1,
+    "SNPP": 2
+   },
+   "luas_ha": 84.3,
+   "tn_persen": 100.0,
+   "resort": "Resort Pancasila",
+   "desa": null,
+   "tahap": "bebas",
+   "bidang": [
+    "2025-B070"
+   ],
+   "t_mulai": "2025-09-01T13:15",
+   "t_mulai_p05": "2025-09-01T04:21",
+   "t_mulai_p50": "2025-09-01T11:33",
+   "t_mulai_p95": "2025-09-01T13:45",
+   "jam_sebelum_deteksi": 0.05,
+   "jam_hari": [
+    0.0055,
+    0.005,
+    0.0042,
+    0.0107,
+    0.0349,
+    0.0506,
+    0.0574,
+    0.0138,
+    0.0133,
+    0.0533,
+    0.1011,
+    0.2033,
+    0.2262,
+    0.1697,
+    0.0436,
+    0.0005,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0012,
+    0.0057
+   ],
+   "asal": {
+    "lat": -8.25638,
+    "lon": 117.94589,
+    "x": 604175.0,
+    "y": 9087235.0,
+    "di_tn": true,
+    "resort": "Resort Pancasila",
+    "jalur": {
+     "Jalur Pendakian": {
+      "jarak_m": 19,
+      "nama": "Jalur Pendakian Gunung Sari"
+     },
+     "Jalur Patroli": {
+      "jarak_m": 4964,
+      "nama": "Karyasari 10"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 7040,
+      "nama": "Oi Ntala 01"
+     },
+     "Jalan Lain": {
+      "jarak_m": 12212,
+      "nama": "Karyasari 01"
+     }
+    },
+    "fuel": 30,
+    "elev": 2404
+   },
+   "jarak_ke_titik_pertama_m": 74,
+   "arah_rambat": 29,
+   "arah_rambat_teks": "timur laut",
+   "api_datang_dari": "barat daya",
+   "pusat_areal": [
+    -8.25216,
+    117.9482
+   ],
+   "jarak_ke_pusat_m": 532,
+   "k": 0.5,
+   "k_p05": 0.35,
+   "k_p50": 0.489,
+   "k_p95": 0.5,
+   "k_layar": {
+    "0.35": 0.0814,
+    "0.5": 0.1781,
+    "0.71": 0.244,
+    "1.0": 0.2532,
+    "1.41": 0.1408,
+    "2.0": 0.0734,
+    "2.83": 0.0291
+   },
+   "sorensen": 0.344,
+   "cuaca_mulai": {
+    "t": "2025-09-01T13:00",
+    "ws": 12.0,
+    "wd": 69,
+    "suhu": 18.0,
+    "rh": 68,
+    "hujan": 1.0,
+    "m1": 19.7,
+    "ros_rumput": 5.66
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.2882,
+    "31": 0.6745,
+    "32": 0.0085,
+    "33": 0.0032,
+    "lain": 0.0256
+   },
+   "n_titik_skor": 4,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 0.99,
+    "kepala": 1.53,
+    "n": 529,
+    "jam": [
+     [
+      0,
+      0.8,
+      1.12,
+      31
+     ],
+     [
+      1,
+      1.08,
+      1.72,
+      45
+     ],
+     [
+      2,
+      0.77,
+      1.04,
+      28
+     ],
+     [
+      3,
+      1.24,
+      3.07,
+      25
+     ],
+     [
+      13,
+      1.57,
+      2.1,
+      7
+     ],
+     [
+      14,
+      1.29,
+      1.94,
+      26
+     ],
+     [
+      15,
+      1.15,
+      1.66,
+      49
+     ],
+     [
+      16,
+      1.25,
+      1.88,
+      54
+     ],
+     [
+      17,
+      1.0,
+      1.28,
+      52
+     ],
+     [
+      18,
+      1.01,
+      1.42,
+      31
+     ],
+     [
+      19,
+      1.18,
+      1.78,
+      47
+     ],
+     [
+      20,
+      0.87,
+      1.18,
+      43
+     ],
+     [
+      21,
+      0.65,
+      0.86,
+      33
+     ],
+     [
+      22,
+      0.54,
+      0.67,
+      33
+     ],
+     [
+      23,
+      0.48,
+      0.58,
+      25
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B070": {
+     "tercapai": 56.7,
+     "awal": "2025-09-01T15:25",
+     "tengah": "2025-09-01T19:58",
+     "akhir": "2025-09-02T02:03"
+    }
+   },
+   "detik": 13.0,
+   "sidik": "9ccb0435241d",
+   "mutu": "rendah"
+  },
+  {
+   "id": "K20250902-1351",
+   "deteksi_awal": "2025-09-02T13:51",
+   "deteksi_akhir": "2025-09-03T13:32",
+   "n_titik": 4,
+   "n_lintasan": 3,
+   "sensor": {
+    "NOAA21": 2,
+    "SNPP": 2
+   },
+   "luas_ha": 186.2,
+   "tn_persen": 100.0,
+   "resort": "Resort Doro Tabe",
+   "desa": null,
+   "tahap": "bebas",
+   "bidang": [
+    "2025-B052",
+    "2025-B068"
+   ],
+   "t_mulai": "2025-09-02T12:00",
+   "t_mulai_p05": "2025-09-02T09:58",
+   "t_mulai_p50": "2025-09-02T12:12",
+   "t_mulai_p95": "2025-09-02T13:47",
+   "jam_sebelum_deteksi": 1.85,
+   "jam_hari": [
+    0.0041,
+    0.0042,
+    0.001,
+    0.0011,
+    0.0042,
+    0.0032,
+    0.0016,
+    0.0004,
+    0.0038,
+    0.0129,
+    0.0959,
+    0.2287,
+    0.3548,
+    0.2393,
+    0.0404,
+    0.0001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0014,
+    0.0029
+   ],
+   "asal": {
+    "lat": -8.40539,
+    "lon": 118.13235,
+    "x": 624665.0,
+    "y": 9070705.0,
+    "di_tn": true,
+    "resort": "Resort Doro Tabe",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 469,
+      "nama": "So Tompo 06"
+     },
+     "Jalan Lain": {
+      "jarak_m": 3217,
+      "nama": "So Tompo 01"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 6368,
+      "nama": "Uma Ani Piong"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 12592,
+      "nama": "Jalur Pendakian Piong"
+     }
+    },
+    "fuel": 31,
+    "elev": 253
+   },
+   "jarak_ke_titik_pertama_m": 689,
+   "arah_rambat": 250,
+   "arah_rambat_teks": "barat",
+   "api_datang_dari": "timur",
+   "pusat_areal": [
+    -8.4075,
+    118.12663
+   ],
+   "jarak_ke_pusat_m": 671,
+   "k": 0.71,
+   "k_p05": 0.5,
+   "k_p50": 1.0,
+   "k_p95": 1.41,
+   "k_layar": {
+    "0.35": 0.0242,
+    "0.5": 0.0978,
+    "0.71": 0.2383,
+    "1.0": 0.2812,
+    "1.41": 0.2257,
+    "2.0": 0.1052,
+    "2.83": 0.0277
+   },
+   "sorensen": 0.662,
+   "cuaca_mulai": {
+    "t": "2025-09-02T12:00",
+    "ws": 17.0,
+    "wd": 61,
+    "suhu": 29.0,
+    "rh": 57,
+    "hujan": 0.0,
+    "m1": 8.0,
+    "ros_rumput": 13.87
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0,
+    "31": 0.5703,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.4297
+   },
+   "n_titik_skor": 4,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 3.26,
+    "kepala": 8.52,
+    "n": 1896,
+    "jam": [
+     [
+      0,
+      0.57,
+      0.79,
+      11
+     ],
+     [
+      1,
+      0.31,
+      0.47,
+      13
+     ],
+     [
+      2,
+      0.4,
+      0.65,
+      13
+     ],
+     [
+      3,
+      0.42,
+      0.73,
+      14
+     ],
+     [
+      4,
+      0.27,
+      0.35,
+      22
+     ],
+     [
+      5,
+      0.21,
+      0.29,
+      12
+     ],
+     [
+      6,
+      0.33,
+      0.54,
+      12
+     ],
+     [
+      7,
+      0.23,
+      0.4,
+      10
+     ],
+     [
+      8,
+      0.32,
+      0.61,
+      14
+     ],
+     [
+      9,
+      0.47,
+      0.87,
+      25
+     ],
+     [
+      10,
+      0.87,
+      1.34,
+      30
+     ],
+     [
+      11,
+      1.08,
+      2.3,
+      48
+     ],
+     [
+      12,
+      5.11,
+      9.52,
+      174
+     ],
+     [
+      13,
+      5.7,
+      12.63,
+      528
+     ],
+     [
+      14,
+      2.96,
+      5.64,
+      506
+     ],
+     [
+      15,
+      1.84,
+      4.03,
+      288
+     ],
+     [
+      16,
+      1.02,
+      1.94,
+      81
+     ],
+     [
+      17,
+      0.57,
+      1.18,
+      36
+     ],
+     [
+      18,
+      0.38,
+      0.61,
+      21
+     ],
+     [
+      19,
+      0.3,
+      0.47,
+      8
+     ],
+     [
+      20,
+      0.24,
+      0.27,
+      4
+     ],
+     [
+      21,
+      0.41,
+      0.9,
+      11
+     ],
+     [
+      22,
+      0.36,
+      0.68,
+      6
+     ],
+     [
+      23,
+      0.35,
+      0.75,
+      9
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B052": {
+     "tercapai": 53.4,
+     "awal": "2025-09-03T00:49",
+     "tengah": "2025-09-03T09:43",
+     "akhir": "2025-09-03T12:32"
+    },
+    "2025-B068": {
+     "tercapai": 100.0,
+     "awal": "2025-09-02T13:01",
+     "tengah": "2025-09-02T14:18",
+     "akhir": "2025-09-02T16:41"
+    }
+   },
+   "detik": 10.7,
+   "sidik": "6612ad7eeed4",
+   "mutu": "baik"
+  },
+  {
+   "id": "K20250902-1351-d",
+   "deteksi_awal": "2025-09-02T13:51",
+   "deteksi_akhir": "2025-09-02T13:51",
+   "n_titik": 1,
+   "n_lintasan": 1,
+   "sensor": {
+    "NOAA21": 1
+   },
+   "luas_ha": 41.2,
+   "tn_persen": 100.0,
+   "resort": "Resort Pancasila",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B071"
+   ],
+   "t_mulai": "2025-09-02T12:00",
+   "t_mulai_p05": "2025-09-02T05:03",
+   "t_mulai_p50": "2025-09-02T11:40",
+   "t_mulai_p95": "2025-09-02T13:31",
+   "jam_sebelum_deteksi": 1.85,
+   "jam_hari": [
+    0.0079,
+    0.008,
+    0.0057,
+    0.0133,
+    0.0093,
+    0.0093,
+    0.0093,
+    0.0,
+    0.014,
+    0.0416,
+    0.1668,
+    0.2613,
+    0.2647,
+    0.185,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0011,
+    0.0028
+   ],
+   "asal": {
+    "lat": -8.25988,
+    "lon": 117.95843,
+    "x": 605555.0,
+    "y": 9086845.0,
+    "di_tn": true,
+    "resort": "Resort Pancasila",
+    "jalur": {
+     "Jalur Pendakian": {
+      "jarak_m": 633,
+      "nama": "Jalur Pendakian Gunung Sari"
+     },
+     "Jalur Patroli": {
+      "jarak_m": 4085,
+      "nama": "Jalur Pendakian Doroncanga (Lama)"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 5722,
+      "nama": "Oi Ntala 01"
+     },
+     "Jalan Lain": {
+      "jarak_m": 12529,
+      "nama": "Karyasari 01"
+     }
+    },
+    "fuel": 30,
+    "elev": 2437
+   },
+   "jarak_ke_titik_pertama_m": 214,
+   "arah_rambat": 251,
+   "arah_rambat_teks": "barat",
+   "api_datang_dari": "timur",
+   "pusat_areal": [
+    -8.26041,
+    117.95689
+   ],
+   "jarak_ke_pusat_m": 180,
+   "k": 0.62,
+   "k_p05": 0.44,
+   "k_p50": 0.62,
+   "k_p95": 0.874,
+   "k_layar": {
+    "0.44": 0.1867,
+    "0.62": 0.4711,
+    "0.874": 0.3422
+   },
+   "sorensen": 0.724,
+   "cuaca_mulai": {
+    "t": "2025-09-02T12:00",
+    "ws": 12.0,
+    "wd": 72,
+    "suhu": 19.0,
+    "rh": 58,
+    "hujan": 0.0,
+    "m1": 9.3,
+    "ros_rumput": 8.6
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.441,
+    "31": 0.5546,
+    "32": 0.0022,
+    "33": 0.0,
+    "lain": 0.0022
+   },
+   "n_titik_skor": 1,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 1.64,
+    "kepala": 2.3,
+    "n": 304,
+    "jam": [
+     [
+      12,
+      1.32,
+      1.82,
+      10
+     ],
+     [
+      13,
+      1.42,
+      1.74,
+      52
+     ],
+     [
+      14,
+      1.77,
+      2.55,
+      131
+     ],
+     [
+      15,
+      1.6,
+      2.16,
+      111
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B071": {
+     "tercapai": 66.4,
+     "awal": "2025-09-02T13:29",
+     "tengah": "2025-09-02T14:42",
+     "akhir": "2025-09-02T15:36"
+    }
+   },
+   "detik": 2.6,
+   "sidik": "75e6302cf43b",
+   "mutu": "sedang"
+  },
+  {
+   "id": "K20250904-0037",
+   "deteksi_awal": "2025-09-04T00:37",
+   "deteksi_akhir": "2025-09-04T01:26",
+   "n_titik": 5,
+   "n_lintasan": 3,
+   "sensor": {
+    "NOAA21": 1,
+    "SNPP": 1,
+    "NOAA20": 3
+   },
+   "luas_ha": 40.1,
+   "tn_persen": 100.0,
+   "resort": "Resort Oi Katupa",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B075"
+   ],
+   "t_mulai": "2025-09-03T15:30",
+   "t_mulai_p05": "2025-09-03T14:21",
+   "t_mulai_p50": "2025-09-03T17:02",
+   "t_mulai_p95": "2025-09-03T20:54",
+   "jam_sebelum_deteksi": 9.12,
+   "jam_hari": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0025,
+    0.11,
+    0.159,
+    0.1952,
+    0.1697,
+    0.1185,
+    0.1274,
+    0.0659,
+    0.0413,
+    0.0082,
+    0.0022
+   ],
+   "asal": {
+    "lat": -8.2078,
+    "lon": 118.06097,
+    "x": 616865.0,
+    "y": 9092575.0,
+    "di_tn": true,
+    "resort": "Resort Oi Katupa",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 2685,
+      "nama": "So Tuka"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 3037,
+      "nama": "So Tuka"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 7002,
+      "nama": "Jalur Pendakian Piong"
+     },
+     "Jalan Lain": {
+      "jarak_m": 8308,
+      "nama": "Sanggar Agro 01"
+     }
+    },
+    "fuel": 186,
+    "elev": 1546
+   },
+   "jarak_ke_titik_pertama_m": 521,
+   "arah_rambat": 14,
+   "arah_rambat_teks": "utara",
+   "api_datang_dari": "selatan",
+   "pusat_areal": [
+    -8.20438,
+    118.06185
+   ],
+   "jarak_ke_pusat_m": 390,
+   "k": 0.49,
+   "k_p05": 0.49,
+   "k_p50": 0.69,
+   "k_p95": 0.973,
+   "k_layar": {
+    "0.49": 0.2229,
+    "0.69": 0.4441,
+    "0.973": 0.333
+   },
+   "sorensen": 0.363,
+   "cuaca_mulai": {
+    "t": "2025-09-03T15:00",
+    "ws": 13.0,
+    "wd": 136,
+    "suhu": 21.0,
+    "rh": 66,
+    "hujan": 0.9,
+    "m1": 21.2,
+    "ros_rumput": 6.49
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0,
+    "31": 0.7332,
+    "32": 0.0067,
+    "33": 0.0,
+    "lain": 0.2601
+   },
+   "n_titik_skor": 5,
+   "galat_waktu_jam": 1.34,
+   "titik_cocok_persen": 40.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 1.29,
+    "kepala": 2.7,
+    "n": 249,
+    "jam": [
+     [
+      0,
+      1.06,
+      2.03,
+      32
+     ],
+     [
+      1,
+      1.29,
+      2.51,
+      44
+     ],
+     [
+      2,
+      0.91,
+      1.36,
+      39
+     ],
+     [
+      3,
+      2.22,
+      4.68,
+      48
+     ],
+     [
+      20,
+      1.14,
+      2.21,
+      20
+     ],
+     [
+      21,
+      0.77,
+      1.44,
+      21
+     ],
+     [
+      22,
+      0.54,
+      0.73,
+      18
+     ],
+     [
+      23,
+      1.5,
+      2.86,
+      26
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B075": {
+     "tercapai": 56.7,
+     "awal": "2025-09-03T21:09",
+     "tengah": "2025-09-04T01:08",
+     "akhir": "2025-09-04T03:29"
+    }
+   },
+   "detik": 2.9,
+   "sidik": "ee16125b3036",
+   "mutu": "sedang"
+  },
+  {
+   "id": "K20250911-1309",
+   "deteksi_awal": "2025-09-11T13:09",
+   "deteksi_akhir": "2025-09-11T13:31",
+   "n_titik": 3,
+   "n_lintasan": 2,
+   "sensor": {
+    "SNPP": 1,
+    "NOAA20": 2
+   },
+   "luas_ha": 127.6,
+   "tn_persen": 99.9,
+   "resort": "Resort Piong",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B079"
+   ],
+   "t_mulai": "2025-09-11T04:45",
+   "t_mulai_p05": "2025-09-10T23:38",
+   "t_mulai_p50": "2025-09-11T03:20",
+   "t_mulai_p95": "2025-09-11T06:15",
+   "jam_sebelum_deteksi": 8.4,
+   "jam_hari": [
+    0.0918,
+    0.1131,
+    0.1538,
+    0.1783,
+    0.1557,
+    0.1599,
+    0.0675,
+    0.0144,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0173,
+    0.0482
+   ],
+   "asal": {
+    "lat": -8.31813,
+    "lon": 118.18902,
+    "x": 630935.0,
+    "y": 9080335.0,
+    "di_tn": true,
+    "resort": "Resort Piong",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 965,
+      "nama": "Jalur Plasma"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 1852,
+      "nama": "Jalur Pendakian Piong"
+     },
+     "Jalan Lain": {
+      "jarak_m": 4703,
+      "nama": "Oi Saro 02"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 4805,
+      "nama": "Uma Ani Piong"
+     }
+    },
+    "fuel": 31,
+    "elev": 110
+   },
+   "jarak_ke_titik_pertama_m": 334,
+   "arah_rambat": 289,
+   "arah_rambat_teks": "barat",
+   "api_datang_dari": "timur",
+   "pusat_areal": [
+    -8.31709,
+    118.18598
+   ],
+   "jarak_ke_pusat_m": 355,
+   "k": 0.69,
+   "k_p05": 0.49,
+   "k_p50": 0.69,
+   "k_p95": 0.973,
+   "k_layar": {
+    "0.49": 0.165,
+    "0.69": 0.4294,
+    "0.973": 0.4056
+   },
+   "sorensen": 0.845,
+   "cuaca_mulai": {
+    "t": "2025-09-11T04:00",
+    "ws": 3.0,
+    "wd": 313,
+    "suhu": 25.0,
+    "rh": 78,
+    "hujan": 0.0,
+    "m1": 16.1,
+    "ros_rumput": 1.0
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0007,
+    "31": 0.9006,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0987
+   },
+   "n_titik_skor": 3,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 1.86,
+    "kepala": 3.06,
+    "n": 1195,
+    "jam": [
+     [
+      5,
+      0.51,
+      0.57,
+      3
+     ],
+     [
+      6,
+      0.6,
+      0.71,
+      11
+     ],
+     [
+      7,
+      0.96,
+      1.28,
+      31
+     ],
+     [
+      8,
+      1.46,
+      2.09,
+      87
+     ],
+     [
+      9,
+      2.4,
+      3.56,
+      186
+     ],
+     [
+      10,
+      2.09,
+      3.14,
+      182
+     ],
+     [
+      11,
+      2.26,
+      3.03,
+      226
+     ],
+     [
+      12,
+      2.02,
+      2.9,
+      225
+     ],
+     [
+      13,
+      0.88,
+      1.3,
+      71
+     ],
+     [
+      14,
+      0.98,
+      1.31,
+      82
+     ],
+     [
+      15,
+      1.33,
+      1.66,
+      89
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B079": {
+     "tercapai": 84.5,
+     "awal": "2025-09-11T08:51",
+     "tengah": "2025-09-11T11:25",
+     "akhir": "2025-09-11T14:36"
+    }
+   },
+   "detik": 3.0,
+   "sidik": "eef97d66b4c6",
+   "mutu": "baik"
+  },
+  {
+   "id": "K20251002-0040-b",
+   "deteksi_awal": "2025-10-02T00:40",
+   "deteksi_akhir": "2025-10-02T13:37",
+   "n_titik": 28,
+   "n_lintasan": 6,
+   "sensor": {
+    "SNPP": 13,
+    "NOAA20": 8,
+    "NOAA21": 7
+   },
+   "luas_ha": 52.6,
+   "tn_persen": 100.0,
+   "resort": "Resort Doroncanga",
+   "desa": null,
+   "tahap": "bebas",
+   "bidang": [
+    "2025-B015",
+    "2025-B027",
+    "2025-B028",
+    "2025-B050"
+   ],
+   "t_mulai": "2025-10-01T18:45",
+   "t_mulai_p05": "2025-10-01T11:56",
+   "t_mulai_p50": "2025-10-01T16:23",
+   "t_mulai_p95": "2025-10-01T19:17",
+   "jam_sebelum_deteksi": 5.92,
+   "jam_hari": [
+    0.0,
+    0.0003,
+    0.0007,
+    0.0009,
+    0.0008,
+    0.0002,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0061,
+    0.0373,
+    0.0945,
+    0.0916,
+    0.0782,
+    0.105,
+    0.2026,
+    0.1487,
+    0.1425,
+    0.0716,
+    0.0167,
+    0.0023,
+    0.0,
+    0.0
+   ],
+   "asal": {
+    "lat": -8.32271,
+    "lon": 118.00707,
+    "x": 610895.0,
+    "y": 9079885.0,
+    "di_tn": true,
+    "resort": "Resort Doroncanga",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 221,
+      "nama": "Danki 02"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 1131,
+      "nama": "Oi Ntala 01"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 2483,
+      "nama": "Jalur Pendakian Doroncanga"
+     },
+     "Jalan Lain": {
+      "jarak_m": 12500,
+      "nama": "Karyasari 01"
+     }
+    },
+    "fuel": 30,
+    "elev": 1198
+   },
+   "jarak_ke_titik_pertama_m": 1201,
+   "arah_rambat": 269,
+   "arah_rambat_teks": "barat",
+   "api_datang_dari": "timur",
+   "pusat_areal": [
+    -8.32277,
+    118.00241
+   ],
+   "jarak_ke_pusat_m": 513,
+   "k": 2.0,
+   "k_p05": 1.0,
+   "k_p50": 2.0,
+   "k_p95": 2.83,
+   "k_layar": {
+    "0.35": 0.0001,
+    "0.5": 0.024,
+    "0.71": 0.1211,
+    "1.0": 0.3095,
+    "1.41": 0.3518,
+    "2.0": 0.1691,
+    "2.83": 0.0245
+   },
+   "sorensen": 0.38,
+   "cuaca_mulai": {
+    "t": "2025-10-01T18:00",
+    "ws": 8.0,
+    "wd": 122,
+    "suhu": 17.0,
+    "rh": 91,
+    "hujan": 0.4,
+    "m1": 26.2,
+    "ros_rumput": 1.4
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.1387,
+    "31": 0.8613,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0
+   },
+   "n_titik_skor": 16,
+   "galat_waktu_jam": 1.58,
+   "titik_cocok_persen": 37.5,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 2.87,
+    "kepala": 4.35,
+    "n": 584,
+    "jam": [
+     [
+      0,
+      3.52,
+      4.07,
+      78
+     ],
+     [
+      1,
+      3.51,
+      3.96,
+      79
+     ],
+     [
+      2,
+      1.91,
+      2.27,
+      36
+     ],
+     [
+      3,
+      3.6,
+      3.91,
+      69
+     ],
+     [
+      4,
+      4.68,
+      4.98,
+      16
+     ],
+     [
+      9,
+      5.45,
+      6.48,
+      37
+     ],
+     [
+      19,
+      2.35,
+      3.46,
+      41
+     ],
+     [
+      20,
+      1.79,
+      2.47,
+      76
+     ],
+     [
+      21,
+      1.84,
+      2.46,
+      75
+     ],
+     [
+      22,
+      1.81,
+      2.58,
+      44
+     ],
+     [
+      23,
+      2.12,
+      2.61,
+      30
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B015": {
+     "tercapai": 100.0,
+     "awal": "2025-10-01T20:05",
+     "tengah": "2025-10-01T23:38",
+     "akhir": "2025-10-02T03:28"
+    },
+    "2025-B027": {
+     "tercapai": 100.0,
+     "awal": "2025-10-02T00:05",
+     "tengah": "2025-10-02T00:17",
+     "akhir": "2025-10-02T00:28"
+    },
+    "2025-B028": {
+     "tercapai": 100.0,
+     "awal": "2025-10-02T00:34",
+     "tengah": "2025-10-02T00:39",
+     "akhir": "2025-10-02T00:47"
+    },
+    "2025-B050": {
+     "tercapai": 100.0,
+     "awal": "2025-10-02T09:16",
+     "tengah": "2025-10-02T09:41",
+     "akhir": "2025-10-02T09:57"
+    }
+   },
+   "detik": 19.5,
+   "sidik": "ec6ac6d6c60a",
+   "mutu": "sedang"
+  },
+  {
+   "id": "K20251003-0042",
+   "deteksi_awal": "2025-10-03T00:42",
+   "deteksi_akhir": "2025-10-03T01:33",
+   "n_titik": 2,
+   "n_lintasan": 2,
+   "sensor": {
+    "NOAA20": 1,
+    "NOAA21": 1
+   },
+   "luas_ha": 1.3,
+   "tn_persen": 100.0,
+   "resort": "Resort Oi Katupa",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B024"
+   ],
+   "t_mulai": "2025-10-02T13:30",
+   "t_mulai_p05": "2025-10-02T11:51",
+   "t_mulai_p50": "2025-10-02T13:49",
+   "t_mulai_p95": "2025-10-02T15:24",
+   "jam_sebelum_deteksi": 11.2,
+   "jam_hari": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0632,
+    0.1895,
+    0.2842,
+    0.2865,
+    0.1456,
+    0.012,
+    0.0053,
+    0.0037,
+    0.0027,
+    0.0027,
+    0.0027,
+    0.002,
+    0.0
+   ],
+   "asal": {
+    "lat": -8.19973,
+    "lon": 118.13393,
+    "x": 624905.0,
+    "y": 9093445.0,
+    "di_tn": true,
+    "resort": "Resort Oi Katupa",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 261,
+      "nama": "Baba Lahaja"
+     },
+     "Jalan Lain": {
+      "jarak_m": 5735,
+      "nama": "Sanggar Agro 01"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 5774,
+      "nama": "So Karano"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 8845,
+      "nama": "Jalur Pendakian Piong"
+     }
+    },
+    "fuel": 161,
+    "elev": 147
+   },
+   "jarak_ke_titik_pertama_m": 628,
+   "arah_rambat": 90,
+   "arah_rambat_teks": "timur",
+   "api_datang_dari": "barat",
+   "pusat_areal": [
+    -8.19973,
+    118.13493
+   ],
+   "jarak_ke_pusat_m": 110,
+   "k": 0.54,
+   "k_p05": 0.383,
+   "k_p50": 0.54,
+   "k_p95": 0.761,
+   "k_layar": {
+    "0.383": 0.1034,
+    "0.54": 0.4474,
+    "0.761": 0.4492
+   },
+   "sorensen": 0.0,
+   "cuaca_mulai": {
+    "t": "2025-10-02T13:00",
+    "ws": 9.0,
+    "wd": 14,
+    "suhu": 32.0,
+    "rh": 56,
+    "hujan": 0.0,
+    "m1": 5.9,
+    "ros_rumput": 6.33
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.9333,
+    "31": 0.0,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0667
+   },
+   "n_titik_skor": 2,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 0.6,
+    "kepala": 0.76,
+    "n": 15,
+    "jam": [
+     [
+      15,
+      0.74,
+      0.94,
+      3
+     ],
+     [
+      16,
+      0.63,
+      0.74,
+      5
+     ],
+     [
+      17,
+      0.56,
+      0.69,
+      6
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B024": {
+     "tercapai": 100.0,
+     "awal": "2025-10-02T15:42",
+     "tengah": "2025-10-02T16:52",
+     "akhir": "2025-10-02T17:52"
+    }
+   },
+   "detik": 1.4,
+   "sidik": "6e1038f17b0c",
+   "mutu": "rendah"
+  },
+  {
+   "id": "K20251007-0046",
+   "deteksi_awal": "2025-10-07T00:46",
+   "deteksi_akhir": "2025-10-10T14:06",
+   "n_titik": 31,
+   "n_lintasan": 10,
+   "sensor": {
+    "SNPP": 11,
+    "NOAA20": 15,
+    "NOAA21": 5
+   },
+   "luas_ha": 1.7,
+   "tn_persen": 100.0,
+   "resort": "Resort Piong",
+   "desa": null,
+   "tahap": "bebas",
+   "bidang": [
+    "2025-B004"
+   ],
+   "t_mulai": "2025-10-06T16:30",
+   "t_mulai_p05": "2025-10-06T09:10",
+   "t_mulai_p50": "2025-10-06T16:39",
+   "t_mulai_p95": "2025-10-06T18:45",
+   "jam_sebelum_deteksi": 8.27,
+   "jam_hari": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0323,
+    0.0433,
+    0.0755,
+    0.0569,
+    0.0286,
+    0.0569,
+    0.0252,
+    0.0098,
+    0.217,
+    0.2748,
+    0.1303,
+    0.0424,
+    0.0069,
+    0.0001,
+    0.0,
+    0.0
+   ],
+   "asal": {
+    "lat": -8.31098,
+    "lon": 118.13153,
+    "x": 624605.0,
+    "y": 9081145.0,
+    "di_tn": true,
+    "resort": "Resort Piong",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 30,
+      "nama": "Jalur Plasma"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 2235,
+      "nama": "Jalur Pendakian Piong"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 3811,
+      "nama": "Uma Ani Piong"
+     },
+     "Jalan Lain": {
+      "jarak_m": 10899,
+      "nama": "Oi Saro 02"
+     }
+    },
+    "fuel": 31,
+    "elev": 562
+   },
+   "jarak_ke_titik_pertama_m": 185,
+   "arah_rambat": 237,
+   "arah_rambat_teks": "barat daya",
+   "api_datang_dari": "timur laut",
+   "pusat_areal": [
+    -8.3127,
+    118.12888
+   ],
+   "jarak_ke_pusat_m": 348,
+   "k": 0.35,
+   "k_p05": 0.35,
+   "k_p50": 0.35,
+   "k_p95": 0.35,
+   "k_layar": {
+    "0.35": 0.8429,
+    "0.5": 0.1562,
+    "0.71": 0.001,
+    "1.0": 0.0,
+    "1.41": 0.0,
+    "2.0": 0.0,
+    "2.83": 0.0
+   },
+   "sorensen": 0.0,
+   "cuaca_mulai": {
+    "t": "2025-10-06T16:00",
+    "ws": 6.0,
+    "wd": 92,
+    "suhu": 29.0,
+    "rh": 59,
+    "hujan": 0.5,
+    "m1": 20.2,
+    "ros_rumput": 2.03
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.5789,
+    "31": 0.4211,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0
+   },
+   "n_titik_skor": 16,
+   "galat_waktu_jam": 4.49,
+   "titik_cocok_persen": 56.2,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 0.35,
+    "kepala": 0.49,
+    "n": 19,
+    "jam": [
+     [
+      4,
+      0.27,
+      0.31,
+      4
+     ],
+     [
+      5,
+      0.34,
+      0.44,
+      4
+     ],
+     [
+      7,
+      0.42,
+      0.5,
+      5
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B004": {
+     "tercapai": 100.0,
+     "awal": "2025-10-07T02:47",
+     "tengah": "2025-10-07T05:28",
+     "akhir": "2025-10-07T07:13"
+    }
+   },
+   "detik": 26.6,
+   "sidik": "97f4b4c0724f",
+   "mutu": "rendah"
+  },
+  {
+   "id": "K20251017-0059",
+   "deteksi_awal": "2025-10-17T00:59",
+   "deteksi_akhir": "2025-10-18T02:20",
+   "n_titik": 47,
+   "n_lintasan": 10,
+   "sensor": {
+    "SNPP": 15,
+    "NOAA20": 16,
+    "NOAA21": 16
+   },
+   "luas_ha": 43.9,
+   "tn_persen": 100.0,
+   "resort": "Resort Doroncanga",
+   "desa": null,
+   "tahap": "bebas",
+   "bidang": [
+    "2025-B017",
+    "2025-B018",
+    "2025-B049"
+   ],
+   "t_mulai": "2025-10-16T05:30",
+   "t_mulai_p05": "2025-10-16T05:20",
+   "t_mulai_p50": "2025-10-16T11:20",
+   "t_mulai_p95": "2025-10-16T14:20",
+   "jam_sebelum_deteksi": 19.48,
+   "jam_hari": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.1357,
+    0.1225,
+    0.0942,
+    0.0596,
+    0.0,
+    0.0501,
+    0.125,
+    0.1631,
+    0.1462,
+    0.0884,
+    0.0122,
+    0.0026,
+    0.0004,
+    0.0001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "asal": {
+    "lat": -8.2946,
+    "lon": 117.96178,
+    "x": 605915.0,
+    "y": 9083005.0,
+    "di_tn": true,
+    "resort": "Resort Doropeti",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 1489,
+      "nama": "Wadu Brusu 01"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 1701,
+      "nama": "Jalur Pendakian Doroncanga"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 3809,
+      "nama": "Oi Ntala 02"
+     },
+     "Jalan Lain": {
+      "jarak_m": 9739,
+      "nama": "Karyasari 01"
+     }
+    },
+    "fuel": 31,
+    "elev": 1543
+   },
+   "jarak_ke_titik_pertama_m": 1530,
+   "arah_rambat": 75,
+   "arah_rambat_teks": "timur",
+   "api_datang_dari": "barat",
+   "pusat_areal": [
+    -8.28776,
+    117.9874
+   ],
+   "jarak_ke_pusat_m": 2921,
+   "k": 1.0,
+   "k_p05": 0.413,
+   "k_p50": 1.0,
+   "k_p95": 1.41,
+   "k_layar": {
+    "0.35": 0.0747,
+    "0.5": 0.0486,
+    "0.71": 0.0641,
+    "1.0": 0.125,
+    "1.41": 0.1922,
+    "2.0": 0.2748,
+    "2.83": 0.2206
+   },
+   "sorensen": 0.0,
+   "cuaca_mulai": {
+    "t": "2025-10-16T05:00",
+    "ws": 7.0,
+    "wd": 90,
+    "suhu": 15.0,
+    "rh": 91,
+    "hujan": 0.0,
+    "m1": 21.5,
+    "ros_rumput": 2.33
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.4836,
+    "31": 0.5164,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0
+   },
+   "n_titik_skor": 16,
+   "galat_waktu_jam": 2.55,
+   "titik_cocok_persen": 56.2,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 1.2,
+    "kepala": 1.78,
+    "n": 414,
+    "jam": [
+     [
+      0,
+      1.16,
+      1.51,
+      50
+     ],
+     [
+      1,
+      1.22,
+      1.67,
+      59
+     ],
+     [
+      2,
+      1.13,
+      1.5,
+      61
+     ],
+     [
+      3,
+      0.92,
+      1.21,
+      26
+     ],
+     [
+      4,
+      0.64,
+      0.82,
+      13
+     ],
+     [
+      6,
+      0.58,
+      0.61,
+      6
+     ],
+     [
+      7,
+      0.85,
+      1.16,
+      9
+     ],
+     [
+      8,
+      1.26,
+      1.68,
+      14
+     ],
+     [
+      9,
+      2.03,
+      2.78,
+      41
+     ],
+     [
+      10,
+      1.58,
+      1.72,
+      37
+     ],
+     [
+      11,
+      1.81,
+      2.13,
+      17
+     ],
+     [
+      20,
+      0.77,
+      0.85,
+      3
+     ],
+     [
+      21,
+      0.65,
+      0.75,
+      19
+     ],
+     [
+      22,
+      0.69,
+      1.1,
+      22
+     ],
+     [
+      23,
+      0.93,
+      1.44,
+      34
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B017": {
+     "tercapai": 100.0,
+     "awal": "2025-10-17T10:04",
+     "tengah": "2025-10-17T10:37",
+     "akhir": "2025-10-17T11:22"
+    },
+    "2025-B018": {
+     "tercapai": 100.0,
+     "awal": "2025-10-17T06:43",
+     "tengah": "2025-10-17T09:04",
+     "akhir": "2025-10-17T09:40"
+    },
+    "2025-B049": {
+     "tercapai": 79.3,
+     "awal": "2025-10-17T22:25",
+     "tengah": "2025-10-18T01:15",
+     "akhir": "2025-10-18T03:09"
+    }
+   },
+   "detik": 20.4,
+   "sidik": "1f80bc27622a",
+   "mutu": "rendah"
+  },
+  {
+   "id": "K20251017-1335",
+   "deteksi_awal": "2025-10-17T13:35",
+   "deteksi_akhir": "2025-10-17T13:35",
+   "n_titik": 1,
+   "n_lintasan": 1,
+   "sensor": {
+    "SNPP": 1
+   },
+   "luas_ha": 9.4,
+   "tn_persen": 100.0,
+   "resort": "Resort Pancasila",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B055"
+   ],
+   "t_mulai": "2025-10-17T00:00",
+   "t_mulai_p05": "2025-10-16T22:34",
+   "t_mulai_p50": "2025-10-17T00:42",
+   "t_mulai_p95": "2025-10-17T03:01",
+   "jam_sebelum_deteksi": 13.58,
+   "jam_hari": [
+    0.2642,
+    0.2756,
+    0.1291,
+    0.0342,
+    0.0182,
+    0.0004,
+    0.0015,
+    0.0028,
+    0.0043,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0735,
+    0.1962
+   ],
+   "asal": {
+    "lat": -8.23522,
+    "lon": 117.9453,
+    "x": 604115.0,
+    "y": 9089575.0,
+    "di_tn": true,
+    "resort": "Resort Pancasila",
+    "jalur": {
+     "Jalur Pendakian": {
+      "jarak_m": 88,
+      "nama": "Jalur Pendakian Pancasila"
+     },
+     "Jalur Patroli": {
+      "jarak_m": 3905,
+      "nama": "Jalur Sorinomo"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 6449,
+      "nama": "Mata Air Pos 5 01"
+     },
+     "Jalan Lain": {
+      "jarak_m": 12161,
+      "nama": "Kampung Bali 01"
+     }
+    },
+    "fuel": 31,
+    "elev": 2152
+   },
+   "jarak_ke_titik_pertama_m": 609,
+   "arah_rambat": 93,
+   "arah_rambat_teks": "timur",
+   "api_datang_dari": "barat",
+   "pusat_areal": [
+    -8.2353,
+    117.94705
+   ],
+   "jarak_ke_pusat_m": 193,
+   "k": 0.67,
+   "k_p05": 0.476,
+   "k_p50": 0.67,
+   "k_p95": 0.945,
+   "k_layar": {
+    "0.476": 0.1684,
+    "0.67": 0.4359,
+    "0.945": 0.3957
+   },
+   "sorensen": 0.365,
+   "cuaca_mulai": {
+    "t": "2025-10-17T00:00",
+    "ws": 5.0,
+    "wd": 66,
+    "suhu": 12.0,
+    "rh": 99,
+    "hujan": 0.0,
+    "m1": 26.5,
+    "ros_rumput": 2.19
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.1635,
+    "31": 0.8365,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0
+   },
+   "n_titik_skor": 1,
+   "galat_waktu_jam": 0.0,
+   "titik_cocok_persen": 100.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 0.68,
+    "kepala": 1.04,
+    "n": 104,
+    "jam": [
+     [
+      2,
+      0.37,
+      0.54,
+      5
+     ],
+     [
+      3,
+      0.54,
+      0.76,
+      5
+     ],
+     [
+      4,
+      0.36,
+      0.62,
+      9
+     ],
+     [
+      5,
+      0.38,
+      0.58,
+      7
+     ],
+     [
+      6,
+      0.44,
+      0.71,
+      8
+     ],
+     [
+      7,
+      0.72,
+      0.93,
+      19
+     ],
+     [
+      8,
+      0.78,
+      0.97,
+      27
+     ],
+     [
+      9,
+      0.96,
+      1.13,
+      20
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B055": {
+     "tercapai": 100.0,
+     "awal": "2025-10-17T03:56",
+     "tengah": "2025-10-17T07:55",
+     "akhir": "2025-10-17T09:21"
+    }
+   },
+   "detik": 2.4,
+   "sidik": "66c11d274dfa",
+   "mutu": "sedang"
+  },
+  {
+   "id": "K20251022-1312",
+   "deteksi_awal": "2025-10-22T13:12",
+   "deteksi_akhir": "2025-10-22T14:02",
+   "n_titik": 11,
+   "n_lintasan": 3,
+   "sensor": {
+    "NOAA21": 2,
+    "SNPP": 7,
+    "NOAA20": 2
+   },
+   "luas_ha": 3.1,
+   "tn_persen": 100.0,
+   "resort": "Resort Piong",
+   "desa": null,
+   "tahap": "prior",
+   "bidang": [
+    "2025-B007"
+   ],
+   "t_mulai": "2025-10-22T00:00",
+   "t_mulai_p05": "2025-10-21T12:45",
+   "t_mulai_p50": "2025-10-21T23:31",
+   "t_mulai_p95": "2025-10-22T01:36",
+   "jam_sebelum_deteksi": 13.2,
+   "jam_hari": [
+    0.2373,
+    0.124,
+    0.017,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0152,
+    0.0447,
+    0.0603,
+    0.0538,
+    0.023,
+    0.0002,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.1527,
+    0.2718
+   ],
+   "asal": {
+    "lat": -8.3607,
+    "lon": 118.10443,
+    "x": 621605.0,
+    "y": 9075655.0,
+    "di_tn": true,
+    "resort": "Resort Piong",
+    "jalur": {
+     "Jalur Patroli": {
+      "jarak_m": 3065,
+      "nama": "So Lompa 01"
+     },
+     "Jalur Eksplorasi": {
+      "jarak_m": 4304,
+      "nama": "Doro Tabe 08"
+     },
+     "Jalur Pendakian": {
+      "jarak_m": 8215,
+      "nama": "Jalur Pendakian Piong"
+     },
+     "Jalan Lain": {
+      "jarak_m": 8633,
+      "nama": "So Tompo 01"
+     }
+    },
+    "fuel": 31,
+    "elev": 563
+   },
+   "jarak_ke_titik_pertama_m": 1069,
+   "arah_rambat": 161,
+   "arah_rambat_teks": "selatan",
+   "api_datang_dari": "utara",
+   "pusat_areal": [
+    -8.36218,
+    118.10495
+   ],
+   "jarak_ke_pusat_m": 173,
+   "k": 0.973,
+   "k_p05": 0.69,
+   "k_p50": 0.973,
+   "k_p95": 0.973,
+   "k_layar": {
+    "0.49": 0.0758,
+    "0.69": 0.4527,
+    "0.973": 0.4715
+   },
+   "sorensen": 0.2,
+   "cuaca_mulai": {
+    "t": "2025-10-22T00:00",
+    "ws": 2.0,
+    "wd": 340,
+    "suhu": 23.0,
+    "rh": 87,
+    "hujan": 0.0,
+    "m1": 18.4,
+    "ros_rumput": 0.79
+   },
+   "sel_m": 30.0,
+   "komposisi": {
+    "30": 0.0286,
+    "31": 0.9429,
+    "32": 0.0,
+    "33": 0.0,
+    "lain": 0.0285
+   },
+   "n_titik_skor": 8,
+   "galat_waktu_jam": 1.3,
+   "titik_cocok_persen": 50.0,
+   "titik_tak_tercapai": 0,
+   "laju": {
+    "rata": 0.75,
+    "kepala": 0.99,
+    "n": 35,
+    "jam": [
+     [
+      2,
+      0.7,
+      0.79,
+      5
+     ],
+     [
+      3,
+      0.69,
+      0.98,
+      9
+     ],
+     [
+      4,
+      0.55,
+      0.71,
+      5
+     ],
+     [
+      5,
+      0.81,
+      0.85,
+      5
+     ],
+     [
+      6,
+      0.94,
+      1.08,
+      8
+     ]
+    ]
+   },
+   "bidang_tiba": {
+    "2025-B007": {
+     "tercapai": 100.0,
+     "awal": "2025-10-22T02:45",
+     "tengah": "2025-10-22T04:33",
+     "akhir": "2025-10-22T06:47"
+    }
+   },
+   "detik": 2.9,
+   "sidik": "fc2f6fd87093",
+   "mutu": "rendah"
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "tahun": 2025,
+ "metode": "ndvi-median-junijuli-batas-tetap-v1",
+ "dibuat": "2026-11-28T16:08:20+00:00",
+ "jendela": [
+  "2025-06-01",
+  "2025-07-31"
+ ],
+ "stac": "planetary",
+ "awan_maks": 70,
+ "citra": 35,
+ "citra_tanggal": [
+  "2025-06-12",
+  "2025-07-29"
+ ],
+ "batas_ndvi": [
+  0.317,
+  0.593,
+  0.781
+ ],
+ "pengamatan_min": 2,
+ "savana_ha": 69040.9,
+ "dari_citra_ha": 68143.1,
+ "tetap_dasar_ha": 897.8,
+ "prakebakaran": {
+  "bidang": 0,
+  "luas_ha": 0.0
+ },
+ "kawasan": {
+  "kelas_ha": {
+   "30": 6402.1,
+   "31": 37771.7,
+   "32": 500.0,
+   "33": 90.0
+  },
+  "dasar_ha": {
+   "30": 1465.8,
+   "31": 18731.6,
+   "32": 19281.8,
+   "33": 5284.7
+  },
+  "pindah_ha": {
+   "30>31": 110.7,
+   "31>30": 4860.7,
+   "31>32": 25.5,
+   "32>30": 149.0,
+   "32>31": 18989.6,
+   "33>30": 37.7,
+   "33>31": 4825.9,
+   "33>32": 331.1
+  },
+  "pengamatan_cerah": {
+   "median": 5,
+   "p10": 3,
+   "kurang_ha": 737.1
+  }
+ },
+ "keterangan": "Kelas savana K1-K4 (fuel 30-33) dari median NDVI Sentinel-2 L2A 01 Jun-31 Jul 2025 dengan batas kelas tetap tahun survei; piksel dengan pengamatan cerah kurang dari minimum, dan piksel yang terbakar sebelum citra pertama jendela, tetap memakai kelas peta dasar 2026. Topografi, kanopi, hutan, semak, dan non-bakar dari peta dasar 2026."
+}
