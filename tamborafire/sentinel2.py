@@ -1,8 +1,14 @@
 """Ambil citra Sentinel-2 L2A terbaru untuk AOI dan buat komposit 'pengamatan cerah terakhir'.
 
 Sumber STAC tanpa akun: Microsoft Planetary Computer (bawaan, URL ditandatangani otomatis)
-atau Element84 Earth Search (AWS). Nilai DN mentah dipakai apa adanya (termasuk offset +1000
-baseline 04.00), sama dengan NDVI/NBR di file latihan dan batas kelas K1-K4.
+atau Element84 Earth Search (AWS).
+
+Offset BOA: citra L2A baseline 04.00 ke atas (sejak 25 Jan 2022) menyimpan DN = reflektan x 10000 + 1000.
+Planetary Computer menyajikan DN asli ESA (offset masih ada); Earth Search v1 sudah mengurangkannya.
+Landscape dasar 2026 (s2_median, NDVI Juni-Juli, batas kelas K1-K4 0,317/0,593/0,781) dibuat dari Earth Search,
+jadi TANPA offset. Komposit yang dibandingkan dengan batas kelas itu (`tambora dasar-tahun`) memakai
+harmonisasi=True. Update mingguan memakai DN apa adanya: dNBR dibandingkan antarjendela dari sumber yang sama dan
+dikoreksi median lokal per blok, jadi offset-nya saling meniadakan.
 """
 from __future__ import annotations
 
@@ -111,13 +117,54 @@ def latest_clear_composite(cfg, items, source="planetary", log=print):
     return comp, used
 
 
-def median_composite(cfg, items, source="planetary", slots=6, log=print, batas_hari=None, indeks=("ndvi", "nbr")):
+def offset_boa(f, source="planetary"):
+    """Offset BOA yang masih ada di DN citra (1000 atau 0). Baseline >= 04.00 menambah 1000, kecuali item sudah
+    diharmonisasi (Earth Search v1: properti earthsearch:boa_offset_applied). Tanpa properti baseline: Planetary
+    Computer dilihat dari tanggal (baseline 04.00 sejak 25 Jan 2022), Earth Search dianggap sudah tanpa offset."""
+    p = f.get("properties", {})
+    if p.get("earthsearch:boa_offset_applied") is True:
+        return 0.0
+    try:
+        pb = float(p.get("s2:processing_baseline"))
+    except (TypeError, ValueError):
+        pb = None
+    if pb is None:
+        if source != "planetary" or p.get("earthsearch:boa_offset_applied") is not None:
+            return 0.0 if p.get("earthsearch:boa_offset_applied") is not False else 1000.0
+        return 1000.0 if str(p.get("datetime", ""))[:10] >= "2022-01-25" else 0.0
+    return 1000.0 if pb >= 4.0 else 0.0
+
+
+def tanpa_ganda(items):
+    """Satu item per akuisisi. Planetary Computer bisa memuat dua versi pemrosesan untuk satu akuisisi (versi asli dan
+    olahan ulang Collection-1); yang dipakai versi baseline/olahan terbaru. Kunci: satelit + petak MGRS + waktu."""
+    pilih, urut = {}, []
+    for f in items:
+        p = f.get("properties", {})
+        petak = p.get("s2:mgrs_tile") or "".join(str(p.get(k, "")) for k in ("mgrs:utm_zone", "mgrs:latitude_band", "mgrs:grid_square"))
+        kunci = (p.get("platform", ""), petak, str(p.get("datetime", ""))[:19]) if petak else f.get("id")
+        try:
+            pb = float(p.get("s2:processing_baseline") or 0)
+        except (TypeError, ValueError):
+            pb = 0.0
+        versi = (pb, str(p.get("s2:generation_time") or p.get("updated") or ""), str(f.get("id")))
+        if kunci not in pilih:
+            urut.append(kunci)
+            pilih[kunci] = (versi, f)
+        elif versi > pilih[kunci][0]:
+            pilih[kunci] = (versi, f)
+    return [pilih[k][1] for k in urut]
+
+
+def median_composite(cfg, items, source="planetary", slots=6, log=print, batas_hari=None, indeks=("ndvi", "nbr"),
+                     harmonisasi=False):
     """Median NDVI dan NBR dari semua pengamatan cerah dalam jendela (maks. `slots` terakhir per piksel).
     Lebih tahan derau, sisa awan, dan bayangan dibanding satu pengamatan. Mengembalikan dict
     ndvi, nbr (NaN bila < 1 pengamatan), n (jumlah pengamatan cerah) dan daftar citra.
     batas_hari (opsional, larik hari sejak 1970 per piksel): pengamatan hanya dipakai bila tanggal citranya sebelum
     batas itu, mis. awal bulan piksel itu terbakar, supaya komposit tetap pra-kebakaran.
-    indeks: indeks yang dihitung ("ndvi", "nbr"); satu indeks saja menghemat memori."""
+    indeks: indeks yang dihitung ("ndvi", "nbr"); satu indeks saja menghemat memori.
+    harmonisasi: kurangkan offset BOA (lihat offset_boa) supaya sebanding dengan dasar 2026 dari Earth Search."""
     from scipy.ndimage import binary_dilation
     s = SRC[source]
     st = None
@@ -135,6 +182,10 @@ def median_composite(cfg, items, source="planetary", slots=6, log=print, batas_h
         except Exception as e:
             log(f"lewati {f['id']}: {e}")
             continue
+        if harmonisasi:
+            off = offset_boa(f, source)
+            if off:
+                b = {k: np.where(v > 0, v - off, 0.0).astype(np.float32) for k, v in b.items()}
         ok = clear & (b["b08"] > 0) & (b["b04"] > 0) & (b["b12"] > 0)
         if batas_hari is not None:
             hari = (dt.date.fromisoformat(f["properties"]["datetime"][:10]) - dt.date(1970, 1, 1)).days

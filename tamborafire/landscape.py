@@ -37,7 +37,8 @@ def load_base(folder, cfg):
 
 
 def base_nbr(folder, cfg):
-    """NBR awal kemarau (DN mentah, sama dengan file latihan). Dibuat dari s2_median bila belum ada."""
+    """NBR awal kemarau dari s2_median dasar (Earth Search v1: reflektan x 10000 tanpa offset BOA +1000).
+    Dibuat dari s2_median bila belum ada."""
     import rasterio
     p = os.path.join(folder, cfg["dasar"]["nbr"])
     if os.path.exists(p):

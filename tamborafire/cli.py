@@ -658,14 +658,20 @@ def cmd_dasar_tahun(args, cfg):
     mulai = dt.date(th, *map(int, args.dari.split("-")))
     sampai = dt.date(th, *map(int, args.sampai.split("-")))
     items = S2.search(cfg, sampai, 0, k["stac"], k.get("awan_maks", 70), start=mulai)
-    print(f"Sentinel-2 {mulai} s.d. {sampai}: {len(items)} citra (awan < {k.get('awan_maks', 70)}%)")
+    n_cari = len(items)
+    items = S2.tanpa_ganda(items)
+    print(f"Sentinel-2 {mulai} s.d. {sampai}: {len(items)} citra (awan < {k.get('awan_maks', 70)}%)"
+          + (f"; {n_cari - len(items)} versi pemrosesan ganda dibuang" if n_cari > len(items) else ""))
     if not items:
         sys.exit(f"Tidak ada citra Sentinel-2 {mulai} s.d. {sampai}.")
     batas, info_pra = L.batas_prakebakaran(_rel(args.bidang), th, fuel0.shape, tr, int(cfg["aoi"]["epsg"]), mulai, sampai)
     if info_pra["bidang"]:
         print(f"{info_pra['bidang']} bidang terbakar di dalam jendela citra ({info_pra['luas_ha']} ha): hanya citra "
               "sebelum bulan terbakarnya yang dipakai")
-    comp, used = S2.median_composite(cfg, items, k["stac"], slots=args.slot, batas_hari=batas, indeks=("ndvi",))
+    comp, used = S2.median_composite(cfg, items, k["stac"], slots=args.slot, batas_hari=batas, indeks=("ndvi",),
+                                     harmonisasi=True)
+    n_off = sum(1 for f in items if f["id"] in set(used) and S2.offset_boa(f, k["stac"]) > 0)
+    print(f"Offset BOA +1000 dikurangkan pada {n_off} dari {len(used)} citra (baseline >= 04.00)")
     fuel, info = L.fuel_tahun(fuel0, comp["ndvi"], comp["n"], cfg)
     pr = dict(prof)
     pr.update(dtype="int16", count=1, compress="deflate")
@@ -681,12 +687,16 @@ def cmd_dasar_tahun(args, cfg):
     tgl = sorted(f["properties"]["datetime"][:10] for f in items if f["id"] in set(used))
     out = dict(tahun=th, metode=METODE_DASAR_TAHUN, dibuat=dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
                jendela=[mulai.isoformat(), sampai.isoformat()], stac=k["stac"], awan_maks=k.get("awan_maks", 70),
-               citra=len(used), citra_tanggal=[tgl[0], tgl[-1]] if tgl else None, batas_ndvi=info["batas_ndvi"],
+               citra=len(used), citra_ganda_dibuang=n_cari - len(items), citra_tanggal=[tgl[0], tgl[-1]] if tgl else None,
+               harmonisasi=dict(offset_dikurangkan=n_off, catatan="DN L2A baseline >= 04.00 dikurangi 1000 (offset BOA) "
+                                "supaya sebanding dengan NDVI dasar 2026 dari Earth Search v1"),
+               batas_ndvi=info["batas_ndvi"],
                pengamatan_min=info["pengamatan_min"], savana_ha=round(info["piksel_savana"] * ha, 1),
                dari_citra_ha=round(info["piksel_dari_citra"] * ha, 1), tetap_dasar_ha=round(info["piksel_tetap_dasar"] * ha, 1),
                prakebakaran=info_pra, kawasan=ring,
                keterangan=("Kelas savana K1-K4 (fuel 30-33) dari median NDVI Sentinel-2 L2A " + f"{mulai:%d %b}-{sampai:%d %b %Y}" +
-                           " dengan batas kelas tetap tahun survei; piksel dengan pengamatan cerah kurang dari minimum, dan "
+                           " (offset BOA dikurangkan, sama dengan dasar 2026) dengan batas kelas tetap tahun survei; "
+                           "piksel dengan pengamatan cerah kurang dari minimum, dan "
                            "piksel yang terbakar sebelum citra pertama jendela, tetap memakai kelas peta dasar 2026. "
                            "Topografi, kanopi, hutan, semak, dan non-bakar dari peta dasar 2026."))
     _tulis_json(p_info, out)
@@ -713,7 +723,9 @@ def cmd_dasar_tahun(args, cfg):
                 print("   gagal:", e)
 
 
-METODE_DASAR_TAHUN = "ndvi-median-junijuli-batas-tetap-v1"
+# v2: offset BOA +1000 (Planetary Computer, baseline >= 04.00) dikurangkan dan citra ganda dibuang, supaya NDVI sebanding
+# dengan dasar 2026 (Earth Search v1, tanpa offset). v1 membaca K3/K4 sebagai K1/K2.
+METODE_DASAR_TAHUN = "ndvi-median-junijuli-batas-tetap-v2"
 
 
 def _tulis_json(path, data):
@@ -1238,7 +1250,7 @@ def main(argv=None):
     q.add_argument("--bidang", default="docs/data/areal_terbakar_bidang.geojson", help="bidang areal terbakar (bulan terbakar)")
     q.add_argument("--dari", default="06-01", help="awal jendela citra (BB-HH)")
     q.add_argument("--sampai", default="07-31", help="akhir jendela citra (BB-HH)")
-    q.add_argument("--slot", type=int, default=12, help="maks. pengamatan cerah per piksel untuk median")
+    q.add_argument("--slot", type=int, default=24, help="maks. pengamatan cerah per piksel untuk median (73 MB per slot)")
     q.add_argument("--drive", action="store_true", help="pakai hasil di Drive dasar/tahunan/<tahun> bila ada; unggah hasil baru")
     q.add_argument("--ulang", action="store_true", help="hitung ulang walau sudah ada di Drive")
     q.set_defaults(f=cmd_dasar_tahun)

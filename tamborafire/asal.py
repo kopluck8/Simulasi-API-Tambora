@@ -960,6 +960,7 @@ class Konteks:
         self.lt_s = [s for s, _ in lintas]
         g = self.g
         self.ls10_fuel30 = ls10.layers["fuel"][1::3, 1::3][:g.ny, :g.nx]
+        self.ls_sig = hashlib.sha1(np.ascontiguousarray(ls10.layers["fuel"]).tobytes()).hexdigest()[:10]
         self.resort = np.zeros(g.shape, np.int16)
         self.nama_resort = {}
         if self.lapis.get("batas_resort"):
@@ -1888,6 +1889,8 @@ def jalankan(ctx, evs, lama=None, proses=4, hanya=None, log=print):
         tambahan = []
         if getattr(ctx, "tahu", None) is not None:     # musim lama: skor bentuk hanya di sel yang diketahui
             tambahan = ["tahu", hashlib.sha1(np.packbits(ctx.tahu).tobytes()).hexdigest()[:10]]
+            # landscape tahun itu bisa dibuat ulang (dasar-tahun); hasil lama tidak dipakai bila peta bahan bakar berubah
+            tambahan += ["ls", getattr(ctx, "ls_sig", "-")]
         return sidik(VERSI, PAR, BETA, hs, mk, bk, extra, ctx.fmd_sig, ctx.ros_adjust, ev.get("bidang") or [], *tambahan)
 
     def putaran(daftar, stage):

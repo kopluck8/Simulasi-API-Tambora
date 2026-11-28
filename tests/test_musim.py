@@ -87,6 +87,45 @@ def test_median_komposit_batas_hari(monkeypatch):
     assert out["ndvi"][1, 1] == pytest.approx(0.5)                          # median (0,5; 0,5; 0,2)
 
 
+def test_offset_boa_dan_harmonisasi(monkeypatch):
+    """DN Planetary Computer baseline >= 04.00 memuat offset +1000; NDVI harmonisasi = NDVI dasar Earth Search."""
+    from tamborafire import sentinel2 as S2
+    pc = lambda pb, d="2023-06-10": {"properties": {"s2:processing_baseline": pb, "datetime": d + "T02:23:29Z"}}
+    assert S2.offset_boa(pc("05.09")) == 1000 and S2.offset_boa(pc("05.10")) == 1000
+    assert S2.offset_boa(pc("03.01", "2021-06-10")) == 0
+    assert S2.offset_boa({"properties": {"datetime": "2021-06-10T02:00:00Z"}}) == 0
+    assert S2.offset_boa({"properties": {"datetime": "2023-06-10T02:00:00Z"}}) == 1000
+    assert S2.offset_boa({"properties": {"earthsearch:boa_offset_applied": True, "s2:processing_baseline": "05.09"}},
+                         "earthsearch") == 0
+    assert S2.offset_boa({"properties": {"datetime": "2023-06-10T02:00:00Z"}}, "earthsearch") == 0
+    cfg = {"aoi": {"epsg": 32750, "west": 0, "north": 20, "east": 20, "south": 0, "res": 10}}
+
+    def baca(href, cfg_, resampling):                                   # reflektan merah 0,05, NIR 0,30, + offset
+        band = href.split("|")[1]
+        return np.full((2, 2), {"scl": 4.0, "red": 1500.0, "nir": 4000.0, "swir22": 2500.0}[band], np.float32)
+    monkeypatch.setattr(S2, "_read_to_grid", baca)
+    it = [{"id": "a", "properties": {"datetime": "2023-06-10T02:00:00Z", "s2:processing_baseline": "05.09",
+                                     "earthsearch:boa_offset_applied": False},
+           "assets": {b: {"href": f"a|{b}"} for b in ("red", "nir", "swir22", "scl")}}]
+    mentah, _ = S2.median_composite(cfg, it, "earthsearch", indeks=("ndvi",), log=lambda *a: None)
+    harm, _ = S2.median_composite(cfg, it, "earthsearch", indeks=("ndvi",), log=lambda *a: None, harmonisasi=True)
+    assert mentah["ndvi"][0, 0] == pytest.approx(2500 / 5500)
+    assert harm["ndvi"][0, 0] == pytest.approx(0.25 / 0.35)
+
+
+def test_tanpa_ganda():
+    """Akuisisi yang sama dengan dua versi pemrosesan: simpan yang terbaru; petak lain tetap dipakai."""
+    from tamborafire import sentinel2 as S2
+    def item(i, petak, pb, gen, waktu="2023-06-03T02:23:29.024Z", plat="Sentinel-2B"):
+        return {"id": i, "properties": {"platform": plat, "s2:mgrs_tile": petak, "datetime": waktu,
+                                        "s2:processing_baseline": pb, "s2:generation_time": gen}}
+    items = [item("lama", "50LPR", "05.09", "2023-06-03T07:26:55Z"), item("baru", "50LPR", "05.10", "2024-09-13T09:04:54Z"),
+             item("lain", "50MPS", "05.09", "2023-06-03T07:26:52Z"),
+             item("besok", "50LPR", "05.09", "2023-06-08T08:28:13Z", waktu="2023-06-08T02:23:31.024Z", plat="Sentinel-2A")]
+    assert [f["id"] for f in S2.tanpa_ganda(items)] == ["baru", "lain", "besok"]
+    assert [f["id"] for f in S2.tanpa_ganda([{"id": "x", "properties": {}}, {"id": "y", "properties": {}}])] == ["x", "y"]
+
+
 def test_dasar_tahun_dari_citra(tmp_path, monkeypatch):
     import rasterio
     from rasterio.transform import from_origin
@@ -118,8 +157,8 @@ def test_dasar_tahun_dari_citra(tmp_path, monkeypatch):
         return [{"id": "S2A_20230610", "properties": {"datetime": "2023-06-10T02:00:00Z"}},
                 {"id": "S2B_20230720", "properties": {"datetime": "2023-07-20T02:00:00Z"}}]
 
-    def komposit(cfg_, items, src, slots=6, log=print, batas_hari=None, indeks=("ndvi", "nbr")):
-        dipanggil["slots"], dipanggil["indeks"] = slots, indeks
+    def komposit(cfg_, items, src, slots=6, log=print, batas_hari=None, indeks=("ndvi", "nbr"), harmonisasi=False):
+        dipanggil["slots"], dipanggil["indeks"], dipanggil["harmonisasi"] = slots, indeks, harmonisasi
         ndvi = np.full((n, n), 0.7, np.float32)                             # K3
         ndvi[:10] = 0.2                                                     # utara: K1
         jumlah = np.full((n, n), 6, np.int16)
@@ -132,7 +171,7 @@ def test_dasar_tahun_dari_citra(tmp_path, monkeypatch):
                               dari="06-01", sampai="07-31", slot=12, drive=False, ulang=False)
     cli.cmd_dasar_tahun(args, cfg)
     assert dipanggil["jendela"] == (dt.date(2023, 6, 1), dt.date(2023, 7, 31))
-    assert dipanggil["slots"] == 12 and dipanggil["indeks"] == ("ndvi",)
+    assert dipanggil["slots"] == 12 and dipanggil["indeks"] == ("ndvi",) and dipanggil["harmonisasi"] is True
     with rasterio.open(out / cfg["dasar"]["fuel"]) as d:
         f = d.read(1)
     assert (f[:10, :20] == 30).all() and (f[10:25, :20] == 32).all() and (f[25:, :20] == 31).all()
