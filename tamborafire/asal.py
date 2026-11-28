@@ -1581,14 +1581,14 @@ def kalibrasi(hasil, min_sorensen=0.3, maks_galat=3.0, n_boot=400, seed=1):
         th = np.linalg.solve(A, X.T @ (w * y))
         return th[0] + th[1:], th[0]
 
-    b, b0 = fit(F, y, w)
+    b, _b0 = fit(F, y, w)
     rng = np.random.default_rng(seed)
-    bs, b0s = [], []
+    bs, gms = [], []
     for _ in range(n_boot):
         ii = rng.integers(0, len(y), len(y))
-        bb, bb0 = fit(F[ii], y[ii], w[ii])
+        bb, _bb0 = fit(F[ii], y[ii], w[ii])
         bs.append(bb)
-        b0s.append(bb0)
+        gms.append(np.sum(w[ii] * y[ii]) / np.sum(w[ii]))   # selang untuk statistik yang sama dengan global_faktor
     bs = np.array(bs)
     neff = F.sum(axis=0)
     per = {}
@@ -1598,7 +1598,7 @@ def kalibrasi(hasil, min_sorensen=0.3, maks_galat=3.0, n_boot=400, seed=1):
     gm = float(np.exp(np.sum(w * y) / np.sum(w)))
     saran = {k: per[k]["faktor"] for k in KELAS if per[k]["n_efektif"] >= 1.0}
     return dict(n=len(rows), cukup=True, global_faktor=round(gm, 3),
-                global_p05=round(math.exp(np.percentile(b0s, 5)), 3), global_p95=round(math.exp(np.percentile(b0s, 95)), 3),
+                global_p05=round(math.exp(np.percentile(gms, 5)), 3), global_p95=round(math.exp(np.percentile(gms, 95)), 3),
                 kelas=per, saran_ros_adjust=saran,
                 kejadian=[dict(id=h["id"], k=h["k_p50"], k_p05=h["k_p05"], k_p95=h["k_p95"], komposisi=h["komposisi"],
                                sorensen=h["sorensen"]) for h in rows])
@@ -2213,6 +2213,46 @@ def _ringkas_musim(st):
 PERIODE_LAJU = (("pagi", 6, 11), ("siang", 11, 15), ("sore", 15, 18), ("malam", 18, 6))
 
 
+def _log_k_saran(kal, komposisi):
+    """ln faktor gabungan untuk satu kejadian = rata-rata ln faktor kelas berbobot komposisi bahan bakarnya."""
+    return sum(math.log(kal["kelas"][c]["faktor"]) * komposisi.get(c, 0.0) for c in list(KELAS) + ["lain"])
+
+
+def uji_holdout(baris, musim_berjalan=None, n_boot=20):
+    """Uji saran kalibrasi di luar data latihnya. Bila ros_adjust kelas c dikali faktor_c, k kejadian menjadi
+    k / prod_c faktor_c^komposisi_c (k = laju nyata / laju simulasi). Galat kejadian = |ln k| (0 = pas, 0,69 = 2 kali).
+    per_musim: latih dari musim lain, uji di musim itu (leave-one-season-out); per_kejadian: leave-one-event-out.
+    lolos bila galat per kejadian turun (rata-rata dan median, lebih banyak yang membaik) dan tidak ada musim yang
+    galat rata-ratanya naik."""
+    def ring(seb, ses):
+        a, b = np.abs(np.asarray(seb)), np.abs(np.asarray(ses))
+        return dict(n=int(a.size), sebelum_rerata=round(float(a.mean()), 3), sesudah_rerata=round(float(b.mean()), 3),
+                    sebelum_median=round(float(np.median(a)), 3), sesudah_median=round(float(np.median(b)), 3),
+                    membaik=int((b < a - 1e-9).sum()), memburuk=int((b > a + 1e-9).sum()))
+    out = dict(per_musim={}, per_kejadian=None, lolos=False)
+    for m in sorted({b["musim"] for b in baris}):
+        latih, tes = [b for b in baris if b["musim"] != m], [b for b in baris if b["musim"] == m]
+        kal = kalibrasi(latih, n_boot=n_boot) if len(latih) >= 3 and tes else {}
+        if kal.get("cukup"):
+            seb = [math.log(b["k_p50"]) for b in tes]
+            out["per_musim"][str(m)] = dict(ring(seb, [v - _log_k_saran(kal, b["komposisi"]) for v, b in zip(seb, tes)]),
+                                            latih=len(latih), berjalan=m == musim_berjalan)
+    seb, ses = [], []
+    for i, b in enumerate(baris):
+        kal = kalibrasi(baris[:i] + baris[i + 1:], n_boot=n_boot)
+        if kal.get("cukup"):
+            v = math.log(b["k_p50"])
+            seb.append(v)
+            ses.append(v - _log_k_saran(kal, b["komposisi"]))
+    if seb:
+        out["per_kejadian"] = pk = ring(seb, ses)
+        ok_kej = pk["sesudah_rerata"] < pk["sebelum_rerata"] and pk["sesudah_median"] <= pk["sebelum_median"] \
+            and pk["membaik"] > pk["memburuk"]
+        ok_musim = all(v["sesudah_rerata"] <= v["sebelum_rerata"] for v in out["per_musim"].values())
+        out["lolos"] = bool(ok_kej and ok_musim)
+    return out
+
+
 def indeks_musim(root=".", ros_adjust_sekarang=None, status_dir="docs/status"):
     """Ringkasan semua musim Asal Api (asal_api.json = musim berjalan, asal_api_<tahun>.json = musim lama) dan
     kalibrasi gabungan faktor k lintas musim (saran saja, tidak diterapkan). Hanya musim yang dihitung dengan
@@ -2269,6 +2309,8 @@ def indeks_musim(root=".", ros_adjust_sekarang=None, status_dir="docs/status"):
             e["musim"] = asal_musim.get((e["id"], round(e["k"], 4)))
     from collections import Counter
     gab["per_musim"] = dict(Counter(b["musim"] for b in baris))
+    if gab.get("cukup") and len(gab["per_musim"]) >= 2:
+        gab["uji_holdout"] = uji_holdout(baris, next((m["musim"] for m in musim if m["berjalan"]), None))
     lama = [m for m in musim if not m["berjalan"] and m["ikut_gabungan"] and (m["kalibrasi"] or {}).get("cukup")]
     uji = None
     if lama:   # musim lama = data di luar kalibrasi ros_adjust 2026: faktor ~1 berarti koreksi cocok juga di sana

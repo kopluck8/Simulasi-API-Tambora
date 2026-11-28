@@ -1266,11 +1266,13 @@ function gambarBanding() {
   }).join('');
   let h = '<p class="small">Ringkasan pemodelan terbalik tiap musim. Musim berjalan dihitung ulang tiap hari dari delineasi dan titik panas SiPongi + FIRMS; musim lama dihitung sekali dari rekap areal terbakar SHP tahunan, titik panas arsip NASA FIRMS, dan landscape awal kemarau tahun itu. Klik tahun untuk membuka musim itu.</p>' +
     '<div class="tw"><table class="as-banding"><thead><tr><th>Musim</th><th>Kejadian</th><th>Luas (ha)</th><th>Asal di luar TN</th><th>Jam rawan (WITA)</th><th>Api mulai sebelum terdeteksi</th><th>Laju api siang / malam (m/menit)</th><th>Sørensen (median)</th><th>Faktor laju api k</th></tr></thead><tbody>' + baris + '</tbody></table></div>' +
-    '<p class="petunjuk">Jam rawan dan Sørensen dari kejadian mutu baik/sedang (jam rawan dari semua kejadian bila baik/sedang &lt; 5). Faktor k = laju api nyata dibanding simulasi dengan koreksi ros_adjust yang dipakai saat itu; ×1 berarti cocok.</p>';
+    '<p class="petunjuk">Jam rawan dan Sørensen dari kejadian mutu baik/sedang (jam rawan dari semua kejadian bila baik/sedang &lt; 5). Faktor k = laju api nyata dibanding simulasi dengan koreksi ros_adjust yang dipakai saat itu; ×1 berarti cocok. ' +
+    'Musim lama hanya punya rekap SHP di dalam kawasan dan titik panas NASA FIRMS, jadi angka asal di luar TN dan jeda sampai terdeteksi tidak sebanding langsung dengan musim berjalan.</p>';
   const ix = INDEKS || {}, uji = ix.uji_musim_lama, gab = ix.gabungan || {}, ra = ix.ros_adjust_sekarang || {};
   const kini = ms_.find((m) => m.berjalan) || {};
   const kelas = ['30', '31', '32', '33', 'lain'];
   const nyata = (p) => p && (p.n_efektif || 0) >= 1 && (p.p05 > 1 || p.p95 < 1);
+  const ho = gab.cukup ? gab.uji_holdout : null;
   if (gab.cukup || (uji && uji.cukup)) {
     h += '<h3>Uji koreksi laju api di musim lama dan kalibrasi gabungan</h3>' +
       '<p class="small">Koreksi laju api simulasi (ros_adjust) sekarang dibuat dari kejadian 2026. Kejadian musim ' + esc(((uji && uji.musim) || []).join(', ') || '–') +
@@ -1280,7 +1282,11 @@ function gambarBanding() {
         const pk = ((kini.kalibrasi || {}).kelas || {})[c], pu = uji && uji.cukup ? (uji.kelas || {})[c] : null, pg = gab.cukup ? (gab.kelas || {})[c] : null;
         const now = ra[c] != null ? +ra[c] : 1;
         let saran = '–';
-        if (c !== 'lain' && pg && (pg.n_efektif || 0) >= 1) saran = nyata(pg) ? '<b>' + angka(now * pg.faktor, 3) + '</b>' : angka(now, 3) + ' <small class="muted">(tetap, belum nyata)</small>';
+        if (c !== 'lain' && pg && (pg.n_efektif || 0) >= 1) {
+          saran = !nyata(pg) ? angka(now, 3) + ' <small class="muted">(tetap, belum nyata)</small>'
+            : ho && ho.lolos === false ? '<span class="muted">' + angka(now * pg.faktor, 3) + '</span> <small class="muted">(belum lolos uji hold-out)</small>'
+              : '<b>' + angka(now * pg.faktor, 3) + '</b>';
+        }
         return '<tr><td>' + esc(NAMA_KELAS[c]) + '</td><td>' + selKal(pk) + '</td><td>' + selKal(pu) + '</td><td>' + selKal(pg) + '</td><td>' + (c === 'lain' ? '–' : angka(now, 3)) + '</td><td>' + saran + '</td></tr>';
       }).join('') +
       '<tr><td><b>Semua kelas</b></td><td>' + ((kini.kalibrasi || {}).cukup ? '×' + fk(kini.kalibrasi.global_faktor) : '–') + '</td><td>' +
@@ -1295,6 +1301,19 @@ function gambarBanding() {
         : 'Di musim lama, laju api nyata rata-rata ×' + fk(g.global_faktor) + ' dari simulasi (selang 90% ' + fk(g.global_p05) + '–' + fk(g.global_p95) + ', tidak mencakup ×1): simulasi ' + (g.global_faktor < 1 ? 'lebih cepat' : 'lebih lambat') + ' dari api nyata di tahun-tahun itu. ';
       const beda = kelas.filter((c) => c !== 'lain' && nyata((g.kelas || {})[c]));
       if (beda.length) bacaan += 'Kelas yang berbeda nyata di musim lama: ' + beda.map((c) => esc(NAMA_KELAS[c].split(' ')[0]) + ' ×' + fk(g.kelas[c].faktor)).join(', ') + '. ';
+    }
+    if (ho && (ho.per_kejadian || Object.keys(ho.per_musim || {}).length)) {
+      const g = (v) => fk(v.sebelum_rerata) + ' → ' + fk(v.sesudah_rerata) + ' <small class="muted">(' + v.membaik + ' membaik, ' + v.memburuk + ' memburuk)</small>';
+      const pm = Object.keys(ho.per_musim || {}).sort();
+      h += '<h3>Uji hold-out saran gabungan</h3><p class="small">Saran diuji pada kejadian yang tidak dipakai untuk membuatnya. Galat = seberapa jauh laju api simulasi dari laju nyata (|ln k|: 0 berarti pas, 0,69 berarti selisih 2 kali), rata-rata sebelum → sesudah saran diterapkan.</p>' +
+        '<div class="tw"><table class="as-banding"><thead><tr><th>Diuji pada</th><th>Kalibrasi dari</th><th>Galat rata-rata</th></tr></thead><tbody>' +
+        pm.map((m) => { const v = ho.per_musim[m]; return '<tr><td>Musim ' + esc(m) + (v.berjalan ? ' <small class="muted">berjalan</small>' : '') + ' (' + v.n + ' kejadian)</td><td>musim lain (' + v.latih + ' kejadian)</td><td>' + g(v) + '</td></tr>'; }).join('') +
+        (ho.per_kejadian ? '<tr><td>Tiap kejadian (' + ho.per_kejadian.n + ')</td><td>semua kejadian lain</td><td>' + g(ho.per_kejadian) + '</td></tr>' : '') +
+        '</tbody></table></div>';
+      const buruk = pm.filter((m) => ho.per_musim[m].sesudah_rerata > ho.per_musim[m].sebelum_rerata);
+      bacaan += ho.lolos ? 'Saran gabungan lolos uji hold-out: galat turun di tiap musim dan per kejadian. '
+        : 'Saran gabungan belum lolos uji hold-out' + (buruk.length ? ': galat musim ' + buruk.join(', ') + ' justru naik bila saran diterapkan' : '') +
+          '. Perbedaan antarmusim lebih mirip kondisi tahunan (mis. kekeringan rumput, angin) daripada bias kelas yang tetap, jadi koreksi sekarang sebaiknya dipertahankan. ';
     }
     if (bacaan) h += '<p class="small as-bacaan"><b>Bacaan:</b> ' + bacaan + '</p>';
     h += '<p class="petunjuk">Saran dari gabungan = ros_adjust sekarang × faktor gabungan, hanya untuk kelas yang berbeda nyata (selang 90% tidak mencakup ×1). Saran <b>tidak diterapkan otomatis</b>; bila disetujui, nilainya diisi di <code>[kalibrasi] ros_adjust</code> pada <code>config/tambora.toml</code>. Musim yang dihitung dengan koreksi berbeda dari sekarang tidak digabung.</p>';

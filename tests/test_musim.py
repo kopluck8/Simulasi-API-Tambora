@@ -332,3 +332,20 @@ def test_indeks_musim_kalibrasi_gabungan(tmp_path):
     assert uji["musim"] == [2023] and uji["n"] == 8
     assert uji["kelas"]["31"]["faktor"] == pytest.approx(0.8, rel=0.15)
     assert uji["kelas"]["32"]["faktor"] == pytest.approx(1.25, rel=0.15)
+
+
+def test_uji_holdout_saran_gabungan():
+    """Bias kelas yang sama di semua musim lolos uji hold-out; bias berlawanan antarmusim tidak lolos."""
+    from tamborafire import asal as A
+
+    def baris(musim, k, n=5):
+        return [dict(id=f"K{musim}-{i}", musim=musim, tahap="bebas", galat_waktu_jam=0.0, sorensen=0.6,
+                     komposisi={"31": 0.9, "lain": 0.1}, k_p50=k * (1.0 + 0.02 * i), k_p05=k * 0.8, k_p95=k * 1.25)
+                for i in range(n)]
+    sama = A.uji_holdout(baris(2025, 0.5) + baris(2026, 0.5), musim_berjalan=2026)
+    assert sama["lolos"] is True and set(sama["per_musim"]) == {"2025", "2026"}
+    assert sama["per_kejadian"]["sesudah_rerata"] < sama["per_kejadian"]["sebelum_rerata"]
+    assert sama["per_musim"]["2026"]["berjalan"] is True
+    lawan = A.uji_holdout(baris(2025, 0.5) + baris(2026, 2.0), musim_berjalan=2026)
+    assert lawan["lolos"] is False
+    assert lawan["per_musim"]["2026"]["sesudah_rerata"] > lawan["per_musim"]["2026"]["sebelum_rerata"]

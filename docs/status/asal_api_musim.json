@@ -1,5 +1,5 @@
 {
- "dibuat": "2026-11-28T17:10:01+00:00",
+ "dibuat": "2026-11-28T17:32:17+00:00",
  "ros_adjust_sekarang": {
   "31": 0.77,
   "32": 0.365,
@@ -878,8 +878,8 @@
   "n": 35,
   "cukup": true,
   "global_faktor": 0.689,
-  "global_p05": 0.63,
-  "global_p95": 1.139,
+  "global_p05": 0.573,
+  "global_p95": 0.85,
   "kelas": {
    "30": {
     "faktor": 0.827,
@@ -1449,14 +1449,72 @@
    "2023": 6,
    "2024": 8,
    "2025": 6
+  },
+  "uji_holdout": {
+   "per_musim": {
+    "2023": {
+     "n": 6,
+     "sebelum_rerata": 0.519,
+     "sesudah_rerata": 0.507,
+     "sebelum_median": 0.518,
+     "sesudah_median": 0.261,
+     "membaik": 4,
+     "memburuk": 2,
+     "latih": 29,
+     "berjalan": false
+    },
+    "2024": {
+     "n": 8,
+     "sebelum_rerata": 0.664,
+     "sesudah_rerata": 0.602,
+     "sebelum_median": 0.693,
+     "sesudah_median": 0.699,
+     "membaik": 5,
+     "memburuk": 3,
+     "latih": 27,
+     "berjalan": false
+    },
+    "2025": {
+     "n": 6,
+     "sebelum_rerata": 0.695,
+     "sesudah_rerata": 0.527,
+     "sebelum_median": 0.693,
+     "sesudah_median": 0.509,
+     "membaik": 5,
+     "memburuk": 1,
+     "latih": 29,
+     "berjalan": false
+    },
+    "2026": {
+     "n": 15,
+     "sebelum_rerata": 0.228,
+     "sesudah_rerata": 0.462,
+     "sebelum_median": 0.342,
+     "sesudah_median": 0.487,
+     "membaik": 6,
+     "memburuk": 9,
+     "latih": 20,
+     "berjalan": true
+    }
+   },
+   "per_kejadian": {
+    "n": 35,
+    "sebelum_rerata": 0.458,
+    "sesudah_rerata": 0.416,
+    "sebelum_median": 0.342,
+    "sesudah_median": 0.345,
+    "membaik": 23,
+    "memburuk": 12
+   },
+   "lolos": false
   }
  },
  "uji_musim_lama": {
   "n": 20,
   "cukup": true,
   "global_faktor": 0.596,
-  "global_p05": 0.513,
-  "global_p95": 0.998,
+  "global_p05": 0.471,
+  "global_p95": 0.81,
   "kelas": {
    "30": {
     "faktor": 0.754,
