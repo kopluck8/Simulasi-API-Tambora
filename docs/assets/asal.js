@@ -1,6 +1,8 @@
 /* Tab Asal Api: hasil pemodelan terbalik (inverse modelling) titik asal, jam mulai, dan arah datang api
-   tiap kejadian kebakaran musim ini. Data: docs/status/asal_api.json, docs/data/asal_api/ (dibuat
-   `tambora asal-api` di GitHub Actions). Modul ini dimuat app.js saat tab dibuka. */
+   tiap kejadian kebakaran. Musim berjalan: docs/status/asal_api.json, docs/data/asal_api/ (dibuat
+   `tambora asal-api` di GitHub Actions setiap hari). Musim lama (rekap SHP tahunan): asal_api_<tahun>.json dan
+   data/asal_api_<tahun>/ (workflow Asal api musim lama); daftar musim di status/asal_api_musim.json.
+   Modul ini dimuat app.js saat tab dibuka. */
 const T = window.TAMBORA;
 const $ = (id) => document.getElementById(id);
 const esc = T.esc, angka = T.angka;
@@ -26,6 +28,8 @@ const NAMA_KELAS = { '30': 'K1 (fuel 30)', '31': 'K2 (fuel 31)', '32': 'K3 (fuel
 
 let ST = null, HS = null, HS_EV = {}, BW = null;
 let siap = null, peta = null, lapis = {}, legenda = null, pilihan = null, nomorPilih = 0;
+/* musim yang ditampilkan: null = musim berjalan; tahun = musim lama */
+let MUSIM = null, INDEKS = null, indeksP = null, saringSiap = false, BULAN_ADA = [];
 const DETAIL = {};
 const S = { dari: '', sampai: '', mutu: 'bs', letak: 'semua', resort: '', luas: 0 };
 let urut = { kol: 'deteksi_awal', arah: -1 };
@@ -66,17 +70,19 @@ function langkahRapi(maks, n) {
 }
 function lencanaMutu(m) { return '<span class="mutu ' + esc(m || 'rendah') + '" title="' + esc(KET_MUTU[m] || '') + '">' + esc(NAMA_MUTU[m] || m || '–') + '</span>'; }
 function versi() { return ST && ST.dibuat ? '?v=' + encodeURIComponent(ST.dibuat) : ''; }
+function jalurStatus() { return MUSIM ? 'status/asal_api_' + MUSIM + '.json' : 'status/asal_api.json'; }
+function jalurData(p) { return 'data/asal_api' + (MUSIM ? '_' + MUSIM : '') + '/' + p; }
 
 /* ---------- muat data ---------- */
 function ambilJSON(url, opsi) { return fetch(url, opsi).then((r) => { if (!r.ok) throw new Error(r.status === 404 ? 'belum ada' : 'HTTP ' + r.status); return r.json(); }); }
 function muat() {
-  return ambilJSON('status/asal_api.json', { cache: 'no-cache' }).then((st) => {
+  return ambilJSON(jalurStatus(), { cache: 'no-cache' }).then((st) => {
     ST = st;
     return Promise.all([
-      ambilJSON('data/asal_api/titik_panas.geojson' + versi()).catch(() => ({ features: [] })),
-      ambilJSON('data/asal_api/zona.geojson' + versi()).catch(() => null),
+      ambilJSON(jalurData('titik_panas.geojson') + versi()).catch(() => ({ features: [] })),
+      ambilJSON(jalurData('zona.geojson') + versi()).catch(() => null),
       muatAreal(),
-      ambilJSON('data/asal_api/bidang_waktu.json' + versi()).catch(() => null),
+      ambilJSON(jalurData('bidang_waktu.json') + versi()).catch(() => null),
       T.siapData
     ]);
   }).then(([hs, zona, areal, bw]) => {
@@ -90,20 +96,27 @@ function muat() {
   });
 }
 /* areal terbakar: bidang delineasi apa adanya (luas sendiri), atau delineasi gabungan bila belum ada.
-   File bidang juga memuat bidang rekap tahun-tahun sebelumnya (historis: true); tab ini hanya memakai musim berjalan. */
-function milikMusim(f) { return !(f.properties || {}).historis; }
+   File bidang juga memuat bidang rekap tahun-tahun sebelumnya (historis: true): musim berjalan memakai bidang
+   tanpa tanda historis, musim lama hanya bidang rekap tahun itu. */
+function milikMusim(f) {
+  const p = f.properties || {};
+  return MUSIM ? (!!p.historis && +p.tahun === MUSIM) : !p.historis;
+}
 function muatAreal() {
   const ambil = (u) => fetch(u).then((r) => r.ok ? r.json() : null).catch(() => null);
   return ambil('data/areal_terbakar_bidang.geojson').then((b) => {
     const fs = b ? (b.features || []).filter(milikMusim) : [];
-    return fs.length ? { bidang: true, data: Object.assign({}, b, { features: fs }) }
-      : ambil('data/areal_terbakar.geojson').then((d) => d ? { bidang: false, data: d } : null);
+    if (fs.length || MUSIM) return fs.length ? { bidang: true, data: Object.assign({}, b, { features: fs }) } : null;
+    return ambil('data/areal_terbakar.geojson').then((d) => d ? { bidang: false, data: d } : null);
   });
 }
 function infoData() {
   const d = ST.data || {}, th = d.titik_panas || {}, r = th.rentang_wita || [];
   const sumber = (th.impor || []).map((i) => i.file).concat(th.firms ? ['NASA FIRMS'] : []);
-  return 'Diperbarui <b>' + esc(T.tglID(T.keWITA(ST.dibuat), true)) + ' WITA</b><br>' +
+  const lama = MUSIM ? '<b>Musim ' + esc(MUSIM) + '</b> (dihitung sekali dari rekap areal terbakar SHP ' + esc(MUSIM) +
+    '; di luar kawasan hanya bidang SHP, jadi bagian api di luar kawasan tidak dinilai bentuknya)<br>' +
+    'Landscape: ' + esc(d.landscape_tahun ? 'awal kemarau ' + d.landscape_tahun + ' (Sentinel-2 Juni–Juli)' : (d.landscape || '–')) + '<br>' : '';
+  return lama + (MUSIM ? 'Dihitung' : 'Diperbarui') + ' <b>' + esc(T.tglID(T.keWITA(ST.dibuat), true)) + ' WITA</b><br>' +
     'Titik panas ' + esc(r.length ? tgl(r[0]) + ' – ' + tgl(r[1]) : '–') + (sumber.length ? ' (' + esc(sumber.join(', ')) + ')' : '') + '<br>' +
     'Cuaca: ' + esc(d.cuaca || '–') + '<br>Bahan bakar: ' + esc((d.fmd || '').split('/').pop()) + ', ' + esc((d.fms || '').split('/').pop()) +
     (teksRa(d.ros_adjust) ? '<br>Koreksi laju api' + (d.ros_adjust_uji ? ' (uji, pemodelan terbalik saja)' : '') + ': ' + esc(teksRa(d.ros_adjust)) : '') +
@@ -122,7 +135,7 @@ const NAMA_PENDEK_FUEL = { 30: 'K1', 31: 'K2', 32: 'K3', 33: 'K4', 161: 'TU1', 1
 
 /* ---------- penyaring ---------- */
 function siapkanSaring() {
-  const bulan = Array.from(new Set((ST.kejadian || []).map((e) => e.deteksi_awal.slice(0, 7)))).sort();
+  const bulan = BULAN_ADA = Array.from(new Set((ST.kejadian || []).map((e) => e.deteksi_awal.slice(0, 7)))).sort();
   const opsi = bulan.map((b) => '<option value="' + b + '">' + BULAN_PANJANG[+b.slice(5, 7) - 1] + ' ' + b.slice(0, 4) + '</option>').join('');
   $('asDari').innerHTML = opsi; $('asSampai').innerHTML = opsi;
   S.dari = bulan[0] || ''; S.sampai = bulan[bulan.length - 1] || '';
@@ -130,8 +143,11 @@ function siapkanSaring() {
   const resort = Array.from(new Set((ST.kejadian || []).map((e) => e.resort).filter(Boolean))).sort();
   $('asResort').innerHTML = '<option value="">Semua resort</option>' + resort.map((r) => '<option>' + esc(r) + '</option>').join('') +
     '<option value="-">Di luar resort</option>';
-  if (!(ST.kejadian || []).some((e) => e.mutu === 'baik' || e.mutu === 'sedang')) S.mutu = 'semua';
-  $('asMutu').value = S.mutu;
+  S.mutu = (ST.kejadian || []).some((e) => e.mutu === 'baik' || e.mutu === 'sedang') ? 'bs' : 'semua';
+  S.letak = 'semua'; S.resort = ''; S.luas = 0;          // musim lain: saringan mulai dari awal
+  $('asMutu').value = S.mutu; $('asLetak').value = 'semua'; $('asResort').value = ''; $('asLuas').value = '0';
+  if (saringSiap) return;                                // pendengar dipasang sekali saja (musim bisa berganti)
+  saringSiap = true;
   const ubah = () => {
     S.dari = $('asDari').value; S.sampai = $('asSampai').value;
     if (S.sampai < S.dari) { S.sampai = S.dari; $('asSampai').value = S.dari; }
@@ -140,7 +156,7 @@ function siapkanSaring() {
   };
   ['asDari', 'asSampai', 'asMutu', 'asLetak', 'asResort', 'asLuas'].forEach((id) => $(id).addEventListener('change', ubah));
   $('asReset').addEventListener('click', () => {
-    $('asDari').value = bulan[0] || ''; $('asSampai').value = bulan[bulan.length - 1] || '';
+    $('asDari').value = BULAN_ADA[0] || ''; $('asSampai').value = BULAN_ADA[BULAN_ADA.length - 1] || '';
     $('asMutu').value = (ST.kejadian || []).some((e) => e.mutu === 'baik' || e.mutu === 'sedang') ? 'bs' : 'semua';
     $('asLetak').value = 'semua'; $('asResort').value = ''; $('asLuas').value = '0';
     ubah();
@@ -165,14 +181,75 @@ function lolos(e) {
 function tersaring() { return (ST.kejadian || []).filter(lolos); }
 function berhasil(list) { return list.filter((e) => e.t_mulai && e.asal); }
 
+/* ---------- musim ---------- */
+function siapIndeks() {
+  if (!indeksP) indeksP = ambilJSON('status/asal_api_musim.json', { cache: 'no-cache' }).catch(() => null).then((d) => { INDEKS = d; return d; });
+  return indeksP;
+}
+function daftarMusim() { return ((INDEKS && INDEKS.musim) || []).slice().sort((a, b) => b.musim - a.musim); }
+function tahunBerjalan() { const m = daftarMusim().find((x) => x.berjalan); return m ? m.musim : null; }
+function adaMusim(th) { return daftarMusim().some((x) => x.musim === th && !x.berjalan); }
+/* arg dari alamat: '2023' = musim 2023; 'K20230812-1320' = kejadian (musimnya dari tahun di id) */
+function musimDariArg(arg) {
+  const s = String(arg || ''), a = /^(\d{4})$/.exec(s) || /^K(\d{4})\d{4}-/.exec(s);
+  return a ? +a[1] : null;
+}
+function gambarPilihMusim() {
+  const el = $('asMusim');
+  if (!el) return;
+  const ms_ = daftarMusim();
+  if (ms_.length < 2) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = '<span class="small muted">Musim</span>' + ms_.map((m) => {
+    const aktif = m.berjalan ? MUSIM == null : MUSIM === m.musim;
+    const n = ((m.angka || {}).kejadian);
+    return '<button type="button" data-musim="' + (m.berjalan ? '' : m.musim) + '" aria-pressed="' + aktif + '">' + m.musim +
+      (m.berjalan ? ' <small>berjalan</small>' : (n != null ? ' <small>' + angka(n) + ' kejadian</small>' : '')) + '</button>';
+  }).join('');
+  el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    const th = b.dataset.musim ? +b.dataset.musim : null;
+    if (th === MUSIM) return;
+    T.setHash(th ? 'asal/' + th : 'asal');
+    gantiMusim(th, '');
+  }));
+}
+function gantiMusim(th, arg) {
+  MUSIM = th;
+  ST = null; HS = null; HS_EV = {}; BW = null; pilihan = null; nomorPilih++;
+  Object.keys(DETAIL).forEach((k) => { delete DETAIL[k]; });
+  if (peta) { peta.remove(); peta = null; legenda = null; }
+  lapis = {};
+  $('asDetail').hidden = true;
+  const ub = $('asBidangUnduh');
+  if (ub) ub.hidden = true;
+  $('asInfo').innerHTML = 'Memuat hasil musim ' + esc(th || tahunBerjalan() || '') + '…';
+  $('asTabel').innerHTML = '<div class="riwayat-kosong">Memuat…</div>';
+  siap = null;
+  gambarPilihMusim();
+  bukaMusim(arg);
+}
+
 /* ---------- buka tab ---------- */
 export function buka(arg) {
+  siapIndeks().then(() => {
+    const m = musimDariArg(arg);
+    let mau = MUSIM;
+    if (m != null) mau = m === tahunBerjalan() ? null : (adaMusim(m) ? m : MUSIM);
+    if (/^\d{4}$/.test(String(arg || ''))) arg = '';
+    if (mau && !arg) T.setHash('asal/' + mau);
+    if (mau !== MUSIM) { gantiMusim(mau, arg); return; }
+    if (!siap) gambarPilihMusim();
+    bukaMusim(arg);
+  });
+}
+function bukaMusim(arg) {
   if (!siap) {
     siap = muat().then(() => { siapkanPeta(); gambarSemua(); }).catch((e) => {
       siap = null;
       const belum = String(e && e.message).indexOf('belum ada') >= 0;
       $('asInfo').innerHTML = belum
-        ? '<b>Hasil belum tersedia.</b> Workflow <i>Asal api</i> di GitHub Actions menghitungnya setiap hari pukul 06:40 WITA dan setiap ada delineasi areal terbakar baru.'
+        ? (MUSIM ? '<b>Hasil musim ' + esc(MUSIM) + ' belum tersedia.</b> Jalankan workflow <i>Asal api musim lama</i> di GitHub Actions dengan musim ' + esc(MUSIM) + '.'
+          : '<b>Hasil belum tersedia.</b> Workflow <i>Asal api</i> di GitHub Actions menghitungnya setiap hari pukul 06:40 WITA dan setiap ada delineasi areal terbakar baru.')
         : '<span class="err-teks">Hasil tidak bisa dimuat (' + esc(e && e.message ? e.message : e) + ').</span>';
       $('asTabel').innerHTML = '<div class="riwayat-kosong">Belum ada hasil pemodelan terbalik.</div>';
       $('asKalibrasi').textContent = 'Belum ada hasil.';
@@ -331,8 +408,11 @@ function siapkanPeta() {
   const ub = $('asBidangUnduh');
   if (ub && lapis.arealBidang && BW) {
     ub.hidden = false;
-    $('asBidangGeo').addEventListener('click', () => unduhBidang('geojson'));
-    $('asBidangCsv').addEventListener('click', () => unduhBidang('csv'));
+    if (!ub.dataset.siap) {          // tombol dipasang sekali; isi unduhan selalu dari musim yang sedang tampil
+      ub.dataset.siap = '1';
+      $('asBidangGeo').addEventListener('click', () => unduhBidang('geojson'));
+      $('asBidangCsv').addEventListener('click', () => unduhBidang('csv'));
+    }
   }
   legenda = L.control({ position: 'bottomleft' });
   legenda.onAdd = () => { const e = L.DomUtil.create('div', 'legenda as-leg'); L.DomEvent.disableClickPropagation(e); L.DomEvent.disableScrollPropagation(e); return e; };
@@ -545,7 +625,7 @@ function unduhBidang(jenis) {
 
 /* ---------- pilih kejadian ---------- */
 function muatDetail(id) {
-  if (!DETAIL[id]) DETAIL[id] = ambilJSON('data/asal_api/k/' + encodeURIComponent(id) + '.json' + versi()).catch((err) => { delete DETAIL[id]; throw err; });
+  if (!DETAIL[id]) DETAIL[id] = ambilJSON(jalurData('k/' + encodeURIComponent(id) + '.json') + versi()).catch((err) => { delete DETAIL[id]; throw err; });
   return DETAIL[id];
 }
 function pilih(id, opsi) {
@@ -579,7 +659,7 @@ function lepasPilihan() {
   pilihan = null; nomorPilih++;
   lapis.pilih.clearLayers();
   $('asDetail').hidden = true;
-  T.setHash('asal');
+  T.setHash(MUSIM ? 'asal/' + MUSIM : 'asal');
   tandaiBaris(); gambarAsal(); gambarTitikPanas(tersaring()); gambarLegenda();
 }
 function gambarPilihan(e, det, opsi) {
@@ -673,10 +753,11 @@ function gambarDetail(e, det) {
   h += '<h3>Kapan api mulai</h3><div class="as-legenda" id="asWaktuLeg"></div><div class="as-grafik as-waktu" id="asWaktu" role="img" aria-label="Sebaran perkiraan jam api mulai dan lintasan satelit"></div>';
   h += '<div class="aksi-baris as-aksi">' +
     '<button id="asSim">Simulasikan dari titik asal ini</button>' +
-    '<a class="tombol garis" href="data/asal_api/wxs/' + encodeURIComponent(e.id) + '.wxs" download="cuaca_' + esc(e.id) + '.wxs">Unduh cuaca .wxs</a>' +
+    '<a class="tombol garis" href="' + jalurData('wxs/' + encodeURIComponent(e.id) + '.wxs') + '" download="cuaca_' + esc(e.id) + '.wxs">Unduh cuaca .wxs</a>' +
     '<button class="garis" id="asSalin">Salin koordinat</button>' +
     '<button class="garis" id="asKePeta">Lihat di peta</button></div>' +
-    '<p class="petunjuk" id="asSimInfo">Membuka tab Simulasi dengan titik asal dan jam mulai ini (FARSITE, cuaca otomatis). Bandingkan hasilnya dengan areal terbakar.</p>';
+    '<p class="petunjuk" id="asSimInfo">Membuka tab Simulasi dengan titik asal dan jam mulai ini (FARSITE, cuaca otomatis). Bandingkan hasilnya dengan areal terbakar.' +
+    (MUSIM ? ' Untuk kejadian musim ' + esc(MUSIM) + ', simulasi memakai landscape awal kemarau ' + esc(MUSIM) + ' (bila sudah dibuat), dan bidang SHP yang terbakar pada bulan-bulan sebelumnya dianggap sudah terbakar.' : '') + '</p>';
   h += '<details><summary>Titik panas yang dipakai untuk menilai waktu (' + (det && det.residu ? det.residu.length : 0) + ')</summary><div class="tw">' + tabelResidu(det) + '</div></details>';
   h += '<details><summary>Cuaca per jam yang dipakai (ERA5)</summary><div class="tabel-cuaca">' + tabelCuaca(det, e) + '</div></details>';
   h += '<details><summary>Komposisi bahan bakar areal kejadian</summary><div class="tw">' + tabelKomposisi(e) + '</div></details>';
@@ -1024,7 +1105,7 @@ function gambarTabel(list) {
       '<button class="garis kecil" id="asLagi">Tampilkan ' + Math.min(BARIS_AWAL, baris.length - batasBaris) + ' lagi</button>' +
       '<button class="garis kecil" id="asSemua">Tampilkan semua</button></div>';
   }
-  h += '<div class="aksi-baris" style="margin-top:10px"><button class="garis kecil" id="asCsv">Unduh tabel (CSV)</button><a class="tombol garis kecil" href="data/asal_api/peta.geojson" download="asal_api_titik_asal.geojson">Unduh titik asal &amp; zona (GeoJSON)</a></div>';
+  h += '<div class="aksi-baris" style="margin-top:10px"><button class="garis kecil" id="asCsv">Unduh tabel (CSV)</button><a class="tombol garis kecil" href="' + jalurData('peta.geojson') + '" download="asal_api_titik_asal' + (MUSIM ? '_' + MUSIM : '') + '.geojson">Unduh titik asal &amp; zona (GeoJSON)</a></div>';
   $('asTabel').innerHTML = h;
   $('asTabel').querySelectorAll('th button').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.k;
@@ -1065,7 +1146,7 @@ function unduhCsv(list) {
   });
   const blob = new Blob(['﻿' + kol.join(',') + '\n' + rows.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'asal_api_tambora.csv';
+  a.href = URL.createObjectURL(blob); a.download = 'asal_api_tambora' + (MUSIM ? '_' + MUSIM : '') + '.csv';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -1074,6 +1155,7 @@ function unduhCsv(list) {
 function gambarKalibrasi() {
   const kal = ST.kalibrasi || {}, el = $('asKalibrasi');
   const ra = (ST.data && ST.data.ros_adjust) || {};
+  gambarBanding();
   if (!kal.cukup) {
     el.className = 'small';
     el.innerHTML = '<p>Kalibrasi butuh minimal 3 kejadian yang terlihat di 2 lintasan satelit atau lebih dan cocok dengan simulasi (Sørensen ≥ 0,3, galat waktu ≤ 3 jam). Saat ini baru ' + (kal.n || 0) + ' kejadian. ' +
@@ -1134,6 +1216,7 @@ function gambarKalibrasi() {
       (pl.faktor > 1 ? 'Kemungkinan sebagian areal yang dipetakan sebagai hutan sebenarnya savana atau semak terbuka saat kemarau, atau model hutan itu terlalu lambat. Pilihannya: perbaiki peta fuel di tepi hutan yang terbakar, atau sesuaikan ros_adjust untuk kode ' + (utama ? utama.kode : 'hutan') + '.' : '');
   }
   if (bacaan) t += '<p class="small as-bacaan"><b>Bacaan:</b> ' + bacaan + '</p>';
+  if (MUSIM && adaRa) t += '<p class="small">Koreksi laju api yang sekarang dipakai dibuat dari kejadian musim 2026. Musim ' + esc(MUSIM) + ' tidak ikut dalam pembuatannya, jadi faktor yang dekat ×1 di sini berarti koreksi itu juga cocok untuk musim ini (uji di luar data kalibrasi).</p>';
   const dd = ST.data || {};
   t += '<p class="petunjuk">' + (adaRa ? (dd.ros_adjust_uji ? 'Koreksi <b>uji</b> yang dipakai pemodelan terbalik ini: <b>' + esc(teksRa(ra)) + '</b> (simulasi masih memakai ' + esc(teksRa(dd.ros_adjust_simulasi) || 'tanpa koreksi') + ' sampai uji selesai).' : 'Koreksi yang sedang dipakai simulasi dan pemodelan terbalik: <b>' + esc(teksRa(ra)) + '</b>.') + ' Faktor di atas dihitung dari simulasi yang sudah memakai koreksi ini, jadi ×1 berarti koreksinya sudah pas, dan saran = ros_adjust sekarang × faktor. Saran baru <b>tidak diterapkan otomatis</b>. ' :
     'Saran ini <b>belum diterapkan</b> ke simulasi. ') + 'Bila disetujui, nilainya diisi di <code>[kalibrasi] ros_adjust</code> pada <code>config/tambora.toml</code> (contoh <code>{ 30 = 0.9, 31 = 1.1 }</code>), lalu simulasi dan pemodelan terbalik memakai fmd20 yang sudah dikoreksi. ' +
@@ -1148,6 +1231,82 @@ function gambarKalibrasi() {
         ['30', '31', '32', '33', 'lain'].map((c) => '<td>' + angka(100 * ((k.komposisi || {})[c] || 0)) + '%</td>').join('') + '</tr>').join('') + '</tbody></table></div></details>';
   }
   el.innerHTML = t;
+}
+/* ---------- perbandingan antarmusim + kalibrasi gabungan (status/asal_api_musim.json) ---------- */
+const fk = (x) => (x == null || x === '' || !isFinite(x)) ? '–' : Number(x).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function selKal(p) {
+  if (!p || p.faktor == null) return '<span class="muted">–</span>';
+  const lemah = (p.n_efektif || 0) < 1;
+  return (lemah ? '<span class="muted" title="bobot data kurang dari 1 kejadian setara">' : '<span>') + '×' + fk(p.faktor) +
+    ' <small class="muted">(' + fk(p.p05) + '–' + fk(p.p95) + ')</small>' + (lemah ? ' <small>data kurang</small>' : '') + '</span>';
+}
+function gambarBanding() {
+  const kartu = $('asBandingKartu'), el = $('asBanding');
+  if (!kartu || !el) return;
+  const ms_ = daftarMusim();
+  if (ms_.length < 2) { kartu.hidden = true; return; }
+  kartu.hidden = false;
+  const baris = ms_.map((m) => {
+    const a = m.angka || {}, jr = m.jam_rawan || {}, k = m.kalibrasi || {};
+    const v = (jr.n_baik_sedang || 0) >= 5 ? jr.baik_sedang : jr.semua;
+    const tot = (v || []).reduce((x, y) => x + y, 0);
+    const w = tot > 0 ? jendelaRawan(v, 3) : null;
+    const lp = a.laju_periode_m_menit || {};
+    const aktif = m.berjalan ? MUSIM == null : MUSIM === m.musim;
+    return '<tr' + (aktif ? ' class="as-musim-aktif"' : '') + '><td><button type="button" class="tautan" data-ke-musim="' + (m.berjalan ? '' : m.musim) + '">' + m.musim + '</button>' +
+      (m.berjalan ? ' <small class="muted">berjalan</small>' : '') + '</td>' +
+      '<td>' + angka(a.kejadian) + ' <small class="muted">(' + angka(a.baik_sedang) + ' baik/sedang)</small></td>' +
+      '<td>' + angka(a.luas_ha) + '</td>' +
+      '<td>' + (a.kejadian ? angka(a.asal_luar_tn) + ' <small class="muted">(' + angka(100 * a.asal_luar_tn / a.kejadian) + '%)</small>' : '–') + '</td>' +
+      '<td>' + (w ? teksJendela(w) + ' <small class="muted">' + angka(100 * w.jumlah / tot) + '%</small>' : '–') + '</td>' +
+      '<td>' + durasi(a.jeda_median_jam) + '</td>' +
+      '<td>' + (lp.siang != null ? angka(lp.siang, 1) : '–') + ' / ' + (lp.malam != null ? angka(lp.malam, 1) : '–') + '</td>' +
+      '<td>' + (a.sorensen_median != null ? fk(a.sorensen_median) : '–') + '</td>' +
+      '<td>' + (k.cukup ? '×' + fk(k.global_faktor) + ' <small class="muted">(' + fk(k.global_p05) + '–' + fk(k.global_p95) + '; ' + k.n + ' kejadian)</small>' : '<span class="muted">kurang data (' + (k.n || 0) + ')</span>') + '</td></tr>';
+  }).join('');
+  let h = '<p class="small">Ringkasan pemodelan terbalik tiap musim. Musim berjalan dihitung ulang tiap hari dari delineasi dan titik panas SiPongi + FIRMS; musim lama dihitung sekali dari rekap areal terbakar SHP tahunan, titik panas arsip NASA FIRMS, dan landscape awal kemarau tahun itu. Klik tahun untuk membuka musim itu.</p>' +
+    '<div class="tw"><table class="as-banding"><thead><tr><th>Musim</th><th>Kejadian</th><th>Luas (ha)</th><th>Asal di luar TN</th><th>Jam rawan (WITA)</th><th>Api mulai sebelum terdeteksi</th><th>Laju api siang / malam (m/menit)</th><th>Sørensen (median)</th><th>Faktor laju api k</th></tr></thead><tbody>' + baris + '</tbody></table></div>' +
+    '<p class="petunjuk">Jam rawan dan Sørensen dari kejadian mutu baik/sedang (jam rawan dari semua kejadian bila baik/sedang &lt; 5). Faktor k = laju api nyata dibanding simulasi dengan koreksi ros_adjust yang dipakai saat itu; ×1 berarti cocok.</p>';
+  const ix = INDEKS || {}, uji = ix.uji_musim_lama, gab = ix.gabungan || {}, ra = ix.ros_adjust_sekarang || {};
+  const kini = ms_.find((m) => m.berjalan) || {};
+  const kelas = ['30', '31', '32', '33', 'lain'];
+  const nyata = (p) => p && (p.n_efektif || 0) >= 1 && (p.p05 > 1 || p.p95 < 1);
+  if (gab.cukup || (uji && uji.cukup)) {
+    h += '<h3>Uji koreksi laju api di musim lama dan kalibrasi gabungan</h3>' +
+      '<p class="small">Koreksi laju api simulasi (ros_adjust) sekarang dibuat dari kejadian 2026. Kejadian musim ' + esc(((uji && uji.musim) || []).join(', ') || '–') +
+      ' tidak ikut dalam pembuatannya, jadi faktor musim lama adalah uji di luar data kalibrasi: ×1 berarti koreksinya juga cocok di tahun lain.</p>' +
+      '<div class="tw"><table class="as-banding"><thead><tr><th>Kelas</th><th>' + esc(kini.musim || 'Musim berjalan') + '</th><th>Musim lama (uji)</th><th>Gabungan semua musim</th><th>ros_adjust sekarang</th><th>Saran dari gabungan</th></tr></thead><tbody>' +
+      kelas.map((c) => {
+        const pk = ((kini.kalibrasi || {}).kelas || {})[c], pu = uji && uji.cukup ? (uji.kelas || {})[c] : null, pg = gab.cukup ? (gab.kelas || {})[c] : null;
+        const now = ra[c] != null ? +ra[c] : 1;
+        let saran = '–';
+        if (c !== 'lain' && pg && (pg.n_efektif || 0) >= 1) saran = nyata(pg) ? '<b>' + angka(now * pg.faktor, 3) + '</b>' : angka(now, 3) + ' <small class="muted">(tetap, belum nyata)</small>';
+        return '<tr><td>' + esc(NAMA_KELAS[c]) + '</td><td>' + selKal(pk) + '</td><td>' + selKal(pu) + '</td><td>' + selKal(pg) + '</td><td>' + (c === 'lain' ? '–' : angka(now, 3)) + '</td><td>' + saran + '</td></tr>';
+      }).join('') +
+      '<tr><td><b>Semua kelas</b></td><td>' + ((kini.kalibrasi || {}).cukup ? '×' + fk(kini.kalibrasi.global_faktor) : '–') + '</td><td>' +
+      (uji && uji.cukup ? '×' + fk(uji.global_faktor) + ' <small class="muted">(' + fk(uji.global_p05) + '–' + fk(uji.global_p95) + '; ' + uji.n + ' kejadian)</small>' : '<span class="muted">' + (uji ? 'kurang data (' + (uji.n || 0) + ')' : 'belum ada') + '</span>') + '</td><td>' +
+      (gab.cukup ? '×' + fk(gab.global_faktor) + ' <small class="muted">(' + fk(gab.global_p05) + '–' + fk(gab.global_p95) + '; ' + gab.n + ' kejadian)</small>' : '–') + '</td><td></td><td></td></tr>' +
+      '</tbody></table></div>';
+    let bacaan = '';
+    if (uji && uji.cukup) {
+      const g = uji;
+      const cocok = g.global_p05 <= 1 && g.global_p95 >= 1;
+      bacaan += cocok ? 'Di musim lama, laju api nyata rata-rata ×' + fk(g.global_faktor) + ' dari simulasi dan selang 90%-nya mencakup ×1: koreksi sekarang juga cocok secara umum. '
+        : 'Di musim lama, laju api nyata rata-rata ×' + fk(g.global_faktor) + ' dari simulasi (selang 90% ' + fk(g.global_p05) + '–' + fk(g.global_p95) + ', tidak mencakup ×1): simulasi ' + (g.global_faktor < 1 ? 'lebih cepat' : 'lebih lambat') + ' dari api nyata di tahun-tahun itu. ';
+      const beda = kelas.filter((c) => c !== 'lain' && nyata((g.kelas || {})[c]));
+      if (beda.length) bacaan += 'Kelas yang berbeda nyata di musim lama: ' + beda.map((c) => esc(NAMA_KELAS[c].split(' ')[0]) + ' ×' + fk(g.kelas[c].faktor)).join(', ') + '. ';
+    }
+    if (bacaan) h += '<p class="small as-bacaan"><b>Bacaan:</b> ' + bacaan + '</p>';
+    h += '<p class="petunjuk">Saran dari gabungan = ros_adjust sekarang × faktor gabungan, hanya untuk kelas yang berbeda nyata (selang 90% tidak mencakup ×1). Saran <b>tidak diterapkan otomatis</b>; bila disetujui, nilainya diisi di <code>[kalibrasi] ros_adjust</code> pada <code>config/tambora.toml</code>. Musim yang dihitung dengan koreksi berbeda dari sekarang tidak digabung.</p>';
+  }
+  el.innerHTML = h;
+  el.querySelectorAll('[data-ke-musim]').forEach((b) => b.addEventListener('click', () => {
+    const th = b.dataset.keMusim ? +b.dataset.keMusim : null;
+    if (th === MUSIM) return;
+    T.setHash(th ? 'asal/' + th : 'asal');
+    gantiMusim(th, '');
+    $('panel-asal').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
 }
 function cariKejadian(id) { return (ST.kejadian || []).find((e) => e.id === id) || {}; }
 

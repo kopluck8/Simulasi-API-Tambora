@@ -150,8 +150,10 @@ def _dari_firms_row(row, sumber):
                 src="FIRMS")
 
 
-def ambil_firms(bbox, mulai: dt.date, sampai: dt.date, sumber=None, log=print):
-    """Titik panas dengan jam deteksi dari NASA FIRMS (perlu FIRMS_MAP_KEY). bbox = 'barat,selatan,timur,utara'."""
+def ambil_firms(bbox, mulai: dt.date, sampai: dt.date, sumber=None, log=print, info=None):
+    """Titik panas dengan jam deteksi dari NASA FIRMS (perlu FIRMS_MAP_KEY). bbox = 'barat,selatan,timur,utara'.
+    Tanpa `sumber`: per sensor arsip standar (SP) selama tersedia lalu NRT (dari API ketersediaan data FIRMS), jadi
+    musim lama juga terambil tanpa deteksi ganda. `info` (dict) diisi rencana sumber yang dipakai."""
     import csv
     import io
     import requests
@@ -159,26 +161,38 @@ def ambil_firms(bbox, mulai: dt.date, sampai: dt.date, sumber=None, log=print):
     k = firms.key()
     if not k:
         raise RuntimeError("FIRMS_MAP_KEY kosong")
-    if not sumber:
-        sumber = ["VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT", "MODIS_NRT"]
-        if (dt.date.today() - mulai).days > 60:      # arsip NRT hanya ~2 bulan; data lama dari arsip standar (SP)
-            sumber += ["VIIRS_SNPP_SP", "VIIRS_NOAA20_SP", "MODIS_SP"]
+    if sumber:
+        rencana = [(s, mulai, sampai) for s in sumber]
+    else:
+        rencana = firms.rencana(mulai, sampai, firms.ketersediaan())
+        if not rencana:        # API ketersediaan gagal: cara lama
+            sumber = ["VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT", "MODIS_NRT"]
+            if (dt.date.today() - mulai).days > 60:      # arsip NRT hanya ~2 bulan; data lama dari arsip standar (SP)
+                sumber += ["VIIRS_SNPP_SP", "VIIRS_NOAA20_SP", "MODIS_SP"]
+            rencana = [(s, mulai, sampai) for s in sumber]
+    if info is not None:
+        info["sumber"] = [dict(sumber=s, dari=a.isoformat(), sampai=b.isoformat()) for s, a, b in rencana]
+    import time
     out, gagal = [], {}
-    for src in sumber:
-        d = mulai
-        while d <= sampai:
-            n = min(5, (sampai - d).days + 1)
-            try:
-                r = requests.get(firms.API.format(key=k, src=src, bbox=bbox, days=n, date=d.isoformat()), timeout=90)
-                txt = r.text.strip()
-                if r.status_code != 200 or txt.lower().startswith(("invalid", "error")):
-                    raise RuntimeError(f"{r.status_code} {txt[:120]}")
-                for row in csv.DictReader(io.StringIO(txt)):
-                    p = _dari_firms_row(row, src)
-                    if p:
-                        out.append(p)
-            except Exception as e:  # satu sumber/periode gagal tidak menghentikan semua
-                gagal.setdefault(src, str(e))
+    for src, d, akhir in rencana:
+        while d <= akhir:
+            n = min(5, (akhir - d).days + 1)
+            for coba in range(3):      # gangguan sesaat (batas laju, 5xx) dicoba lagi
+                try:
+                    r = requests.get(firms.API.format(key=k, src=src, bbox=bbox, days=n, date=d.isoformat()), timeout=90)
+                    txt = r.text.strip()
+                    if r.status_code != 200 or txt.lower().startswith(("invalid", "error")):
+                        raise RuntimeError(f"{r.status_code} {txt[:120]}")
+                    for row in csv.DictReader(io.StringIO(txt)):
+                        p = _dari_firms_row(row, src)
+                        if p:
+                            out.append(p)
+                    break
+                except Exception as e:  # satu sumber/periode gagal tidak menghentikan semua
+                    if coba == 2 or "invalid" in str(e).lower():
+                        gagal.setdefault(src, str(e))
+                        break
+                    time.sleep(5 * (coba + 1))
             d += dt.timedelta(days=n)
     for s, e in gagal.items():
         log(f"   FIRMS {s}: sebagian gagal ({e})")
@@ -779,9 +793,10 @@ def _galat_pita(lo, hi, ti, rsd, tol=0.25):
     return e
 
 
-def sorensen_sama_luas(arr, obs):
+def sorensen_sama_luas(arr, obs, tahu=None):
+    """Sørensen luas sama; tahu = sel yang status terbakarnya diketahui (None = semua)."""
     from .validate import sorensen_equal_area
-    s, _, mod = sorensen_equal_area(arr, obs)
+    s, _, mod = sorensen_equal_area(arr, obs, tahu)
     return float(s), mod
 
 
@@ -958,6 +973,9 @@ class Konteks:
                 h.update(open(f, "rb").read())
         self.fmd_sig = h.hexdigest()[:10]
         self.kal = None
+        # sel grid 30 m yang status terbakarnya diketahui (None = seluruh AOI). Musim lama hanya punya rekap SHP di
+        # dalam kawasan, jadi di luar kawasan (kecuali bidang SHP) tidak diketahui dan diabaikan dalam skor bentuk.
+        self.tahu = None
 
     def jam_ke_waktu(self, j):
         return dt.datetime(2000, 1, 1) + dt.timedelta(hours=float(j))
@@ -1188,6 +1206,7 @@ def analisis(ctx, ev, k_grid, logp_k, stage="bebas", maks_titik=16, log=print, f
     ls = ls.coarsen(int(round(3 * f)))
     ny, nx = ls.shape
     obs = _blok(ev["mask"][r0:r1, c0:c1], f)[:ny, :nx]
+    tahu = None if getattr(ctx, "tahu", None) is None else (_blok(ctx.tahu[r0:r1, c0:c1], f, "mayor")[:ny, :nx] | obs)
     blok = _blok(ev["blok"][r0:r1, c0:c1], f)[:ny, :nx] if ev.get("blok") is not None else np.zeros_like(obs)
     fuel = ls.layers["fuel"]
     asli = fuel.copy()
@@ -1262,6 +1281,7 @@ def analisis(ctx, ev, k_grid, logp_k, stage="bebas", maks_titik=16, log=print, f
     par = _par()
     # ---------------- prior lokasi (grid kasar)
     obs_k = _blok(obs, f_layar, "mayor")[:gk.shape[0], :gk.shape[1]] if f_layar > 1 else obs
+    tahu_k = None if tahu is None else ((_blok(tahu, f_layar, "mayor")[:gk.shape[0], :gk.shape[1]] if f_layar > 1 else tahu) | obs_k)
     pri = np.full(gk.shape, math.log(0.05), np.float64)
     dalam = ndimage.binary_dilation(_blok(obs, f_layar)[:gk.shape[0], :gk.shape[1]] if f_layar > 1 else obs, iterations=1)
     for (rr, cc), i in zip(kasar_, info_t):
@@ -1326,7 +1346,7 @@ def analisis(ctx, ev, k_grid, logp_k, stage="bebas", maks_titik=16, log=print, f
             lo, hi = pita_piksel(arr, pik_k)
             Lg = skor_pita(lo, hi, ti, rsd, w, nd_t, nd_w, t0, geser, par)
             qg = int(np.argmin(Lg))
-            sc = sorensen_sama_luas(arr, obs_k)[0] if nobs_k else 0.0
+            sc = sorensen_sama_luas(arr, obs_k, tahu_k)[0] if nobs_k else 0.0
             lse_g = float(np.logaddexp.reduce(-0.5 * Lg))
             S = -2 * lse_g + BETA * (1 - sc) - 2 * pri[R, C] - 2 * logp_k.get(k, 0.0)
             hasil.append(dict(R=R, C=C, k=k, t0=t0, g=float(geser[qg]), L=float(Lg[qg]), Lg=Lg, sc=sc, S=S))
@@ -1358,7 +1378,7 @@ def analisis(ctx, ev, k_grid, logp_k, stage="bebas", maks_titik=16, log=print, f
         lo, hi = pita_piksel(arr, pik_f)
     else:
         gf = 0.0
-    sc = sorensen_sama_luas(arr, obs)[0] if nobs else 0.0
+    sc = sorensen_sama_luas(arr, obs, tahu)[0] if nobs else 0.0
     if os.environ.get("ASAL_BENAR"):   # uji kembar: skor di titik/jam/k sebenarnya
         xb, yb, tb_, kb_ = os.environ["ASAL_BENAR"].split(",")
         rb, cb = _sel_bakar(float(xb), float(yb), ls, md.bakar, 20)
@@ -1865,7 +1885,10 @@ def jalankan(ctx, evs, lama=None, proses=4, hanya=None, log=print):
         hs = [(ctx.hs[i]["t"].isoformat(), round(ctx.hs[i]["lat"], 5), round(ctx.hs[i]["lon"], 5), ctx.hs[i]["sensor"]) for i in ev["idx"]]
         mk = hashlib.sha1(np.packbits(ev["mask"]).tobytes()).hexdigest()[:10]
         bk = hashlib.sha1(np.packbits(ev["blok"]).tobytes()).hexdigest()[:10] if ev["blok"] is not None else "-"
-        return sidik(VERSI, PAR, BETA, hs, mk, bk, extra, ctx.fmd_sig, ctx.ros_adjust, ev.get("bidang") or [])
+        tambahan = []
+        if getattr(ctx, "tahu", None) is not None:     # musim lama: skor bentuk hanya di sel yang diketahui
+            tambahan = ["tahu", hashlib.sha1(np.packbits(ctx.tahu).tobytes()).hexdigest()[:10]]
+        return sidik(VERSI, PAR, BETA, hs, mk, bk, extra, ctx.fmd_sig, ctx.ros_adjust, ev.get("bidang") or [], *tambahan)
 
     def putaran(daftar, stage):
         tugas = []
@@ -2155,6 +2178,107 @@ def tulis_hasil(ctx, evs, info, hasil, gagal, status_path, folder, meta=None, lo
     return st
 
 
+def _ringkas_musim(st):
+    """Angka pembanding satu musim dari status asal_api*.json."""
+    ok = [r for r in st.get("kejadian", []) if r.get("t_mulai") and r.get("asal")]
+    bs = [r for r in ok if r.get("mutu") in ("baik", "sedang")]
+    med = lambda v: round(float(np.median(v)), 3) if len(v) else None
+    jeda = [r["jam_sebelum_deteksi"] for r in bs if r.get("jam_sebelum_deteksi") is not None]
+    kal = st.get("kalibrasi") or {}
+    kk = [e["k"] for e in kal.get("kejadian", []) if e.get("k")]
+    periode = {}
+    for r in bs:      # tiap kejadian bernilai 1 (sama dengan tab Asal Api): rata-rata berbobot sel per periode
+        jam = (r.get("laju") or {}).get("jam") or []
+        for nama, a, b in PERIODE_LAJU:
+            sel = [(v, n) for h, v, _, n in jam if (a <= h < b if a < b else (h >= a or h < b))]
+            if sel:
+                periode.setdefault(nama, []).append(sum(v * n for v, n in sel) / sum(n for _, n in sel))
+    return dict(
+        kejadian=len(ok), baik_sedang=len(bs), luas_ha=round(sum(r.get("luas_ha") or 0 for r in ok), 1),
+        asal_luar_tn=sum(1 for r in ok if not r["asal"].get("di_tn")),
+        masuk_tn=sum(1 for r in ok if r.get("masuk_tn")),
+        sorensen_median=med([r["sorensen"] for r in bs if r.get("sorensen") is not None]),
+        galat_waktu_median_jam=med([r["galat_waktu_jam"] for r in bs if r.get("galat_waktu_jam") is not None]),
+        jeda_median_jam=med(jeda),
+        k_kalibrasi_median=med(kk),
+        k_dekat_1_persen=round(100.0 * sum(1 for v in kk if 0.7 <= v <= 1.42) / len(kk), 1) if kk else None,
+        laju_periode_m_menit={k: round(float(np.mean(v)), 2) for k, v in periode.items()},
+        laju_periode_kejadian={k: len(v) for k, v in periode.items()},
+    )
+
+
+PERIODE_LAJU = (("pagi", 6, 11), ("siang", 11, 15), ("sore", 15, 18), ("malam", 18, 6))
+
+
+def indeks_musim(root=".", ros_adjust_sekarang=None, status_dir="docs/status"):
+    """Ringkasan semua musim Asal Api (asal_api.json = musim berjalan, asal_api_<tahun>.json = musim lama) dan
+    kalibrasi gabungan faktor k lintas musim (saran saja, tidak diterapkan). Hanya musim yang dihitung dengan
+    ros_adjust yang sama dengan sekarang yang digabung, karena faktor k relatif terhadap koreksi yang dipakai."""
+    import glob
+    files = []
+    p0 = os.path.join(root, status_dir, "asal_api.json")
+    if os.path.exists(p0):
+        files.append((None, p0))
+    for p in sorted(glob.glob(os.path.join(root, status_dir, "asal_api_[0-9][0-9][0-9][0-9].json"))):
+        files.append((int(re.search(r"(\d{4})\.json$", p).group(1)), p))
+    ra_now = {str(int(k)): round(float(v), 4) for k, v in (ros_adjust_sekarang or {}).items()}
+    musim, baris = [], []
+    for th, p in files:
+        try:
+            st = json.load(open(p, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        d = st.get("data") or {}
+        tahun = th or d.get("musim")
+        if not tahun:
+            r = (d.get("titik_panas") or {}).get("rentang_wita") or []
+            tahun = int(str(r[-1])[:4]) if r else dt.date.today().year
+        ra = {str(int(k)): round(float(v), 4) for k, v in (d.get("ros_adjust") or {}).items()}
+        ikut = ros_adjust_sekarang is None or ra == ra_now
+        kal = st.get("kalibrasi") or {}
+        ent = dict(musim=int(tahun), berjalan=th is None, status=os.path.relpath(p, os.path.join(root, "docs")).replace(os.sep, "/"),
+                   keluaran="data/asal_api" + ("" if th is None else f"_{th}"), dibuat=st.get("dibuat"),
+                   ringkasan=st.get("ringkasan"), landscape=d.get("landscape"), landscape_tahun=d.get("landscape_tahun"),
+                   titik_panas=dict(rentang=(d.get("titik_panas") or {}).get("rentang_wita"), aoi=d.get("titik_aoi"),
+                                    sumber=["SiPongi"] * bool((d.get("titik_panas") or {}).get("impor")) +
+                                           ["NASA FIRMS"] * bool((d.get("titik_panas") or {}).get("firms"))),
+                   areal=dict(ha=(d.get("areal_terbakar") or {}).get("delineasi_ha"),
+                              bidang=(d.get("areal_terbakar") or {}).get("bidang"),
+                              sumber=(d.get("areal_terbakar") or {}).get("sumber") or "delineasi musim berjalan"),
+                   ros_adjust=ra, ikut_gabungan=ikut,
+                   kalibrasi=dict(n=kal.get("n"), cukup=kal.get("cukup"), global_faktor=kal.get("global_faktor"),
+                                  global_p05=kal.get("global_p05"), global_p95=kal.get("global_p95"),
+                                  kelas={c: {x: v.get(x) for x in ("faktor", "p05", "p95", "n_efektif")}
+                                         for c, v in (kal.get("kelas") or {}).items()}),
+                   jam_rawan=st.get("jam_rawan"), angka=_ringkas_musim(st))
+        musim.append(ent)
+        if ikut and kal.get("cukup"):
+            for e in kal.get("kejadian", []):
+                if e.get("k") and e.get("k_p05") and e.get("k_p95") and e.get("komposisi"):
+                    baris.append(dict(id=e["id"], musim=int(tahun), tahap="bebas", galat_waktu_jam=0.0,
+                                      sorensen=e.get("sorensen"), komposisi=e["komposisi"], k_p50=e["k"],
+                                      k_p05=e["k_p05"], k_p95=e["k_p95"]))
+    musim.sort(key=lambda m: m["musim"])
+    gab = kalibrasi(baris) if baris else dict(n=0, cukup=False)
+    if gab.get("kejadian"):
+        asal_musim = {(b["id"], round(b["k_p50"], 4)): b["musim"] for b in baris}
+        for e in gab["kejadian"]:
+            e["musim"] = asal_musim.get((e["id"], round(e["k"], 4)))
+    from collections import Counter
+    gab["per_musim"] = dict(Counter(b["musim"] for b in baris))
+    lama = [m for m in musim if not m["berjalan"] and m["ikut_gabungan"] and (m["kalibrasi"] or {}).get("cukup")]
+    uji = None
+    if lama:   # musim lama = data di luar kalibrasi ros_adjust 2026: faktor ~1 berarti koreksi cocok juga di sana
+        bl = [b for b in baris if b["musim"] in {m["musim"] for m in lama}]
+        uji = kalibrasi(bl) if len(bl) >= 3 else dict(n=len(bl), cukup=False)
+        uji.pop("kejadian", None)
+        uji["musim"] = [m["musim"] for m in lama]
+    return dict(dibuat=dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
+                ros_adjust_sekarang=ra_now, musim=musim, gabungan=gab, uji_musim_lama=uji,
+                catatan="Faktor k relatif terhadap simulasi dengan ros_adjust yang sedang dipakai. Saran gabungan tidak "
+                        "diterapkan otomatis; perlu persetujuan sebelum diisi di [kalibrasi] ros_adjust.")
+
+
 def _dalam_grid(ctx, p):
     x, y = ctx.g.ke_utm.transform(p["lon"], p["lat"])
     r, c = ctx.g.rc(x, y)
@@ -2178,14 +2302,19 @@ def hasil_lama(status_path, folder):
 class CuacaUji:
     """Cuaca buatan untuk uji di luar GitHub Actions (siklus harian kemarau, angin timur-tenggara)."""
 
-    def __init__(self, ws=20.0, wd=110.0):
+    def __init__(self, ws=20.0, wd=110.0, mulai: dt.date | None = None, sampai: dt.date | None = None):
         self.ws, self.wd = ws, wd
+        self.mulai = mulai or dt.date(2026, 1, 1)
+        self.sampai = sampai or dt.date(2026, 12, 31)
+        self._w = None
 
     def ambil(self, lat, lon):
+        if self._w is not None:
+            return self._w
         from . import weather as WX
         recs = []
-        t = dt.datetime(2026, 1, 1)
-        while t < dt.datetime(2026, 12, 31):
+        t = dt.datetime.combine(self.mulai, dt.time()) - dt.timedelta(days=7)
+        while t < dt.datetime.combine(self.sampai, dt.time()) + dt.timedelta(days=2):
             h = t.hour
             s = math.sin(math.pi * (h - 8) / 12.0) if 8 <= h <= 20 else -0.3
             temp = 26 + 6 * s
@@ -2193,4 +2322,5 @@ class CuacaUji:
             ws = self.ws * (0.6 + 0.5 * max(s, 0))
             recs.append(WX.WxRecord(t, round(temp), round(min(rh, 95)), 0.0, round(ws), self.wd, 10))
             t += dt.timedelta(hours=1)
-        return WX.Weather(300.0, recs)
+        self._w = WX.Weather(300.0, recs)
+        return self._w

@@ -642,6 +642,7 @@ function tampil(rel) {
     ['Lama', angka(m.lama) + ' jam'],
     ['Angin', m.angin ? esc(m.angin).replace(',', ' km/j dari ') + '°' : (d.wxs ? 'cuaca per jam (.wxs)' : 'cuaca per jam ERA5/ECMWF')],
     ['Api tajuk', esc(NAMA_TAJUK[d.metode_tajuk] || d.metode_tajuk || '–')],
+    d.landscape ? ['Landscape', esc(d.landscape)] : null,
     ['<b>Luas terbakar</b>', '<b>' + angka(d.luas_terbakar_ha, 1) + ' ha</b>'],
     ['· api permukaan', angka(t.permukaan, 1) + ' ha'],
     ['· tajuk pasif', angka(t.tajuk_pasif, 1) + ' ha'],

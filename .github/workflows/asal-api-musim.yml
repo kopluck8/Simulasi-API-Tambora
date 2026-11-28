@@ -1,0 +1,127 @@
+name: Asal api musim lama
+
+# Pemodelan terbalik dan maju (seperti workflow "Asal api") untuk musim kebakaran tahun-tahun sebelumnya dari rekap
+# areal terbakar SHP tahunan (data/delineasi_tahunan, bidang historis di docs/data/areal_terbakar_bidang.geojson):
+# 1. landscape awal kemarau tahun itu: kelas savana K1-K4 dari median NDVI Sentinel-2 Juni-Juli dengan batas kelas
+#    tetap, lapisan lain dari dasar 2026 (`tambora dasar-tahun`, disimpan juga di Drive dasar/tahunan/<tahun>);
+# 2. titik panas arsip NASA FIRMS tahun itu (data/titik_panas/titik_panas_<tahun>.geojson);
+# 3. `tambora asal-api --musim <tahun>` -> docs/status/asal_api_<tahun>.json dan docs/data/asal_api_<tahun>/;
+# 4. ringkasan semua musim + kalibrasi gabungan (saran saja) -> docs/status/asal_api_musim.json.
+# Hasil tampil di tab Asal Api (pilihan musim). Koreksi laju api simulasi (ros_adjust) tidak diubah.
+on:
+  workflow_dispatch:
+    inputs:
+      musim:
+        description: "Tahun musim kebakaran, mis. 2023"
+        required: true
+      ulang:
+        description: "Hitung ulang semua kejadian (abaikan hasil lama)"
+        type: boolean
+        default: false
+      landscape_ulang:
+        description: "Buat ulang landscape tahun itu dari Sentinel-2 (abaikan yang sudah ada di Drive)"
+        type: boolean
+        default: false
+      firms_ulang:
+        description: "Ambil ulang titik panas FIRMS tahun itu"
+        type: boolean
+        default: false
+      hanya:
+        description: "Hanya kejadian ini (id dipisah koma)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asal-api-musim-${{ inputs.musim }}
+  cancel-in-progress: false
+
+jobs:
+  hitung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      MUSIM: ${{ inputs.musim }}
+      GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+      GDRIVE_TOKEN_URL: ${{ secrets.GDRIVE_TOKEN_URL }}
+      GDRIVE_KUNCI: ${{ secrets.GDRIVE_KUNCI }}
+      GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+      GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+      GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+      GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+      FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+    steps:
+      - name: Periksa tahun
+        run: |
+          if ! [[ "$MUSIM" =~ ^20[0-9]{2}$ ]]; then echo "musim harus tahun 4 angka, mis. 2023"; exit 1; fi
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[serviceaccount]"
+      - name: Simpan cache data dasar
+        uses: actions/cache@v4
+        with:
+          path: kerja/dasar
+          key: dasar-${{ hashFiles('config/tambora.toml') }}
+      - name: Unduh landscape dasar 2026
+        run: python -m tamborafire ambil-dasar --out kerja/dasar
+      - name: Landscape awal kemarau tahun itu (Sentinel-2 Juni-Juli)
+        env:
+          LS_ULANG: ${{ inputs.landscape_ulang }}
+        run: |
+          ARG=(--tahun "$MUSIM" --dasar kerja/dasar --out "kerja/dasar_$MUSIM" --drive)
+          if [ "$LS_ULANG" = "true" ]; then ARG+=(--ulang); fi
+          if python -m tamborafire dasar-tahun "${ARG[@]}"; then
+            echo "DASAR=kerja/dasar_$MUSIM" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Landscape $MUSIM gagal dibuat; pemodelan memakai peta bahan bakar 2026"
+            echo "DASAR=kerja/dasar" >> "$GITHUB_ENV"
+          fi
+      - name: Hitung asal api musim lama
+        env:
+          ULANG: ${{ inputs.ulang }}
+          HANYA: ${{ inputs.hanya }}
+          FIRMS_ULANG: ${{ inputs.firms_ulang }}
+        run: |
+          ARG=(--musim "$MUSIM" --dasar "$DASAR")
+          if [ "$ULANG" = "true" ]; then ARG+=(--ulang); fi
+          if [ "$FIRMS_ULANG" = "true" ]; then ARG+=(--firms-ulang); fi
+          if [ -n "$HANYA" ]; then ARG+=(--hanya "$HANYA"); fi
+          python -m tamborafire asal-api "${ARG[@]}"
+      - name: Simpan hasil (artefak run)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asal-api-${{ inputs.musim }}
+          path: |
+            docs/status/asal_api_${{ inputs.musim }}.json
+            docs/status/landscape_${{ inputs.musim }}.json
+            docs/data/asal_api_${{ inputs.musim }}
+            data/titik_panas/titik_panas_${{ inputs.musim }}.geojson
+          retention-days: 14
+      - name: Catat di repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "docs/status/asal_api_$MUSIM.json" "docs/data/asal_api_$MUSIM" "data/titik_panas/titik_panas_$MUSIM.geojson" 2>/dev/null || true
+          git add "docs/status/landscape_$MUSIM.json" 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Tidak ada perubahan."; exit 0; fi
+          git commit -q -m "Asal api musim $MUSIM $(date -u +%Y-%m-%d)"
+          # ringkasan semua musim dibuat ulang SESUDAH rebase, dari semua file musim yang ada di main
+          for i in 1 2 3 4; do
+            if git pull --rebase -X theirs -q origin main; then
+              python -m tamborafire asal-api-musim
+              git add docs/status/asal_api_musim.json
+              git diff --cached --quiet || git commit -q -m "Ringkasan asal api per musim"
+              git push && exit 0
+            else
+              git rebase --abort 2>/dev/null || true
+            fi
+            sleep $((i * 5))
+          done
+          exit 1

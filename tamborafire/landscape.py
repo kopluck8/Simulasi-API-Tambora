@@ -318,3 +318,106 @@ def preview_png(fuel, path, title=""):
               fontsize=7, ncol=2)
     fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
+
+
+# =============================================================== landscape tahun lain (pemodelan per musim)
+def fuel_tahun(fuel0, ndvi, n, cfg, pengamatan_min=None):
+    """Peta fuel awal kemarau tahun lain dari peta dasar: piksel savana (K1-K4, fuel 30-33) dikelaskan ulang dari median
+    NDVI Juni-Juli tahun itu dengan batas kelas tetap ([mingguan] batas_ndvi, dikunci dari tahun survei). Piksel dengan
+    pengamatan cerah < pengamatan_min tetap memakai kelas peta dasar; hutan, semak, dan non-bakar tidak berubah.
+    -> (fuel, info)."""
+    k = cfg["mingguan"]
+    pm = int(pengamatan_min if pengamatan_min is not None else k.get("pengamatan_min", 2))
+    fuel0 = np.asarray(fuel0).astype(np.int16)
+    rumput = (fuel0 >= 30) & (fuel0 <= 33)
+    cls, b = classify(ndvi, rumput, "batas", cfg)
+    ok = rumput & np.isfinite(ndvi) & (np.asarray(n) >= pm)
+    fuel = fuel0.copy()
+    fuel[ok] = cls[ok]
+    return fuel, dict(batas_ndvi=b, pengamatan_min=pm, piksel_savana=int(rumput.sum()), piksel_dari_citra=int(ok.sum()),
+                      piksel_tetap_dasar=int((rumput & ~ok).sum()))
+
+
+def batas_prakebakaran(bidang_path, tahun, shape, transform, epsg, mulai: dt.date, sampai: dt.date):
+    """Larik hari sejak 1970 per piksel: awal bulan terbakar untuk bidang rekap tahun `tahun` yang terbakar di dalam
+    jendela citra [mulai, sampai], supaya median NDVI hanya memakai citra sebelum terbakar. Piksel lain tanpa batas.
+    -> (larik int32 atau None, info)."""
+    import shapely
+    from pyproj import Transformer
+    from rasterio.features import rasterize
+    from shapely.geometry import shape as _shape
+    info = dict(bidang=0, luas_ha=0.0)
+    if not bidang_path or not os.path.exists(bidang_path):
+        return None, info
+    to = Transformer.from_crs(4326, epsg, always_xy=True).transform
+    items = []
+    for f in json.load(open(bidang_path, encoding="utf-8")).get("features", []):
+        p = f.get("properties") or {}
+        try:
+            th, bl = int(p.get("tahun") or 0), int(p.get("bulan") or 0)
+        except (TypeError, ValueError):
+            continue
+        if th != int(tahun) or not 1 <= bl <= 12:
+            continue
+        awal = dt.date(th, bl, 1)
+        if not (mulai < awal <= sampai or awal <= mulai < dt.date(th + (bl == 12), bl % 12 + 1, 1)):
+            continue      # terbakar sebelum atau sesudah jendela: tidak memengaruhi komposit
+        g = shapely.transform(_shape(f["geometry"]), lambda c: np.column_stack(to(c[:, 0], c[:, 1])))
+        items.append((g, (awal - dt.date(1970, 1, 1)).days))
+    if not items:
+        return None, info
+    # bulan paling awal menang bila tumpang tindih
+    items.sort(key=lambda x: -x[1])
+    a = rasterize(items, out_shape=shape, transform=transform, fill=np.iinfo(np.int32).max, dtype="int32")
+    m = a < np.iinfo(np.int32).max
+    info.update(bidang=len(items), luas_ha=round(float(m.sum() * abs(transform.a) * abs(transform.e) / 1e4), 1))
+    return a, info
+
+
+def ringkas_fuel_tahun(fuel_dasar, fuel_th, tn_mask, res, n=None, pengamatan_min=2):
+    """Luas K1-K4 di dalam kawasan TN: peta tahun ini vs peta dasar, dan perpindahan kelas (dasar -> tahun ini)."""
+    ha = res * res / 1e4
+    kelas = (30, 31, 32, 33)
+    m = np.asarray(tn_mask, bool)
+    out = dict(kelas_ha={str(c): round(float(((fuel_th == c) & m).sum() * ha), 1) for c in kelas},
+               dasar_ha={str(c): round(float(((fuel_dasar == c) & m).sum() * ha), 1) for c in kelas},
+               pindah_ha={f"{a}>{b}": round(float(((fuel_dasar == a) & (fuel_th == b) & m).sum() * ha), 1)
+                          for a in kelas for b in kelas if a != b})
+    out["pindah_ha"] = {k: v for k, v in out["pindah_ha"].items() if v >= 0.5}
+    if n is not None:
+        sav = ((fuel_dasar >= 30) & (fuel_dasar <= 33)) & m
+        nn = np.asarray(n)[sav]
+        if nn.size:
+            out["pengamatan_cerah"] = dict(median=int(np.median(nn)), p10=int(np.percentile(nn, 10)),
+                                           kurang_ha=round(float((nn < pengamatan_min).sum() * ha), 1))
+    return out
+
+
+def bakar_bidang_sebelum(fuel, transform, epsg, bidang_path, tahun, sebelum: dt.date, kode=99):
+    """Simulasi maju kejadian musim lama: bidang rekap SHP tahun `tahun` yang terbakar pada bulan sebelum bulan
+    `sebelum` menjadi tidak bisa terbakar (kode, bawaan 99), seperti areal kejadian sebelumnya di pemodelan terbalik.
+    Bidang bulan yang sama atau tanpa bulan tidak diubah. Mengubah `fuel` di tempat. -> info."""
+    import shapely
+    from pyproj import Transformer
+    from rasterio.features import rasterize
+    from shapely.geometry import shape as _shape
+    info = dict(bidang=0, luas_ha=0.0, sebelum=sebelum.isoformat())
+    if not bidang_path or not os.path.exists(bidang_path):
+        return info
+    to = Transformer.from_crs(4326, epsg, always_xy=True).transform
+    gs = []
+    for f in json.load(open(bidang_path, encoding="utf-8")).get("features", []):
+        p = f.get("properties") or {}
+        try:
+            th, bl = int(p.get("tahun") or 0), int(p.get("bulan") or 0)
+        except (TypeError, ValueError):
+            continue
+        if th == int(tahun) and 1 <= bl < sebelum.month and sebelum.year == th:
+            gs.append(shapely.transform(_shape(f["geometry"]), lambda c: np.column_stack(to(c[:, 0], c[:, 1]))))
+    if not gs:
+        return info
+    m = rasterize([(g, 1) for g in gs], out_shape=fuel.shape, transform=transform, fill=0, dtype="uint8").astype(bool)
+    m &= ~((fuel >= 91) & (fuel <= 99))
+    fuel[m] = kode
+    info.update(bidang=len(gs), luas_ha=round(float(m.sum() * abs(transform.a) * abs(transform.e) / 1e4), 1))
+    return info

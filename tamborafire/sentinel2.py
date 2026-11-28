@@ -111,10 +111,13 @@ def latest_clear_composite(cfg, items, source="planetary", log=print):
     return comp, used
 
 
-def median_composite(cfg, items, source="planetary", slots=6, log=print):
+def median_composite(cfg, items, source="planetary", slots=6, log=print, batas_hari=None, indeks=("ndvi", "nbr")):
     """Median NDVI dan NBR dari semua pengamatan cerah dalam jendela (maks. `slots` terakhir per piksel).
     Lebih tahan derau, sisa awan, dan bayangan dibanding satu pengamatan. Mengembalikan dict
-    ndvi, nbr (NaN bila < 1 pengamatan), n (jumlah pengamatan cerah) dan daftar citra."""
+    ndvi, nbr (NaN bila < 1 pengamatan), n (jumlah pengamatan cerah) dan daftar citra.
+    batas_hari (opsional, larik hari sejak 1970 per piksel): pengamatan hanya dipakai bila tanggal citranya sebelum
+    batas itu, mis. awal bulan piksel itu terbakar, supaya komposit tetap pra-kebakaran.
+    indeks: indeks yang dihitung ("ndvi", "nbr"); satu indeks saja menghemat memori."""
     from scipy.ndimage import binary_dilation
     s = SRC[source]
     st = None
@@ -133,21 +136,26 @@ def median_composite(cfg, items, source="planetary", slots=6, log=print):
             log(f"lewati {f['id']}: {e}")
             continue
         ok = clear & (b["b08"] > 0) & (b["b04"] > 0) & (b["b12"] > 0)
+        if batas_hari is not None:
+            hari = (dt.date.fromisoformat(f["properties"]["datetime"][:10]) - dt.date(1970, 1, 1)).days
+            ok &= hari < batas_hari
         if not ok.any():
             continue
         if st is None:
-            st = dict(ndvi=np.full((slots,) + scl.shape, np.nan, np.float32),
-                      nbr=np.full((slots,) + scl.shape, np.nan, np.float32),
-                      n=np.zeros(scl.shape, np.int16))
+            st = {k: np.full((slots,) + scl.shape, np.nan, np.float32) for k in indeks}
+            st["n"] = np.zeros(scl.shape, np.int16)
         with np.errstate(invalid="ignore", divide="ignore"):
-            ndvi = (b["b08"] - b["b04"]) / (b["b08"] + b["b04"])
-            nbr = (b["b08"] - b["b12"]) / (b["b08"] + b["b12"])
+            val = {}
+            if "ndvi" in st:
+                val["ndvi"] = (b["b08"] - b["b04"]) / (b["b08"] + b["b04"])
+            if "nbr" in st:
+                val["nbr"] = (b["b08"] - b["b12"]) / (b["b08"] + b["b12"])
         slot = st["n"] % slots
-        for name, val in (("ndvi", ndvi), ("nbr", nbr)):
+        for name, v in val.items():
             arr = st[name]
             for k in range(slots):
                 m = ok & (slot == k)
-                arr[k][m] = val[m]
+                arr[k][m] = v[m]
         st["n"][ok] += 1
         used.append(f["id"])
         log(f"pakai {f['id']} ({ok.mean() * 100:.0f}% AOI cerah)")
@@ -156,6 +164,6 @@ def median_composite(cfg, items, source="planetary", slots=6, log=print):
     import warnings
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
-        out = dict(ndvi=np.nanmedian(st["ndvi"], axis=0).astype(np.float32),
-                   nbr=np.nanmedian(st["nbr"], axis=0).astype(np.float32), n=st["n"])
+        out = {k: np.nanmedian(st[k], axis=0).astype(np.float32) for k in indeks}
+        out["n"] = st["n"]
     return out, used

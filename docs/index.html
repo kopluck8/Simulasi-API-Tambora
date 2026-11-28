@@ -272,7 +272,8 @@
     <div class="kartu as-kepala">
       <div>
         <h2>Dari mana api datang dan pukul berapa api mulai</h2>
-        <p class="muted small">Pemodelan terbalik (inverse modelling): untuk tiap kejadian kebakaran musim ini di kawasan TN dan sampai 1,5 km di luar batasnya, titik panas satelit dan areal terbakar dicocokkan dengan simulasi FARSITE (fmd20, fms, landscape, angin per jam ERA5) yang dijalankan mundur dan maju. Hasilnya titik asal api, perkiraan jam api mulai, arah datang api, dan faktor koreksi laju api untuk kalibrasi fuel model. Hasil ini informasi, bukan simulasi baru, dan dihitung ulang otomatis setiap hari.</p>
+        <p class="muted small">Pemodelan terbalik (inverse modelling): untuk tiap kejadian kebakaran di kawasan TN dan sampai 1,5 km di luar batasnya, titik panas satelit dan areal terbakar dicocokkan dengan simulasi FARSITE (fmd20, fms, landscape, angin per jam ERA5) yang dijalankan mundur dan maju. Hasilnya titik asal api, perkiraan jam api mulai, arah datang api, dan faktor koreksi laju api untuk kalibrasi fuel model. Hasil ini informasi, bukan simulasi baru. Musim berjalan dihitung ulang otomatis setiap hari; musim 2023–2025 dihitung dari rekap areal terbakar SHP tahunan.</p>
+        <div class="as-musim" id="asMusim" role="group" aria-label="Pilih musim kebakaran" hidden></div>
       </div>
       <p class="as-info small" id="asInfo">Memuat hasil…</p>
     </div>
@@ -351,6 +352,11 @@
     <div class="kartu" id="asKalibrasiKartu">
       <h2>Kalibrasi fuel model dari kejadian nyata</h2>
       <div id="asKalibrasi" class="small muted">Memuat…</div>
+    </div>
+
+    <div class="kartu" id="asBandingKartu" hidden>
+      <h2>Perbandingan antarmusim</h2>
+      <div id="asBanding"></div>
     </div>
 
     <div class="kartu prosa as-metode">

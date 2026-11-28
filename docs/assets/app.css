@@ -252,6 +252,18 @@ label.cek input{width:auto;margin:0;accent-color:var(--brand)}
 .as-kepala>div{flex:1 1 520px;min-width:0;max-width:880px}
 .as-kepala p{margin:0}
 .as-info{flex:0 1 330px;margin:0;color:var(--muted);line-height:1.5;border-left:3px solid var(--line);padding-left:12px}
+.as-musim{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0}
+.as-musim[hidden]{display:none}
+.as-musim>span{margin-right:4px}
+.as-musim button{font:inherit;font-size:13px;font-weight:600;line-height:1.2;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.as-musim button small{font-weight:400;color:var(--muted);margin-left:5px}
+.as-musim button:hover{background:var(--soft)}
+.as-musim button[aria-pressed="true"]{background:var(--fire-soft);border-color:var(--fire)}
+.as-musim button:focus-visible{outline:2px solid var(--fire);outline-offset:2px}
+table.as-banding td{vertical-align:top}
+table.as-banding th{white-space:normal;vertical-align:bottom;line-height:1.25;min-width:56px;max-width:140px}
+table.as-banding th:first-child,table.as-banding td:first-child{text-align:left}
+table.as-banding tr.as-musim-aktif td{background:var(--fire-soft)}
 .as-saring{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:0 0 16px}
 .as-saring>div{flex:0 1 158px;min-width:128px}
 .as-saring label{margin-top:0}

@@ -8,9 +8,14 @@ import numpy as np
 from .geo import rasterize
 
 
-def sorensen_equal_area(arrival, observed_mask):
+def sorensen_equal_area(arrival, observed_mask, known=None):
     """Ambil sel yang paling awal terbakar dengan jumlah = luas bekas terbakar, lalu hitung
-    Sørensen 2|A∩B|/(|A|+|B|). Mengembalikan (skor, menit saat luas sama, maska model)."""
+    Sørensen 2|A∩B|/(|A|+|B|). Mengembalikan (skor, menit saat luas sama, maska model).
+    known (opsional): hanya sel ini yang diketahui terbakar/tidak (mis. di dalam kawasan yang didelineasi);
+    sel lain diabaikan baik di model maupun di bekas terbakar."""
+    if known is not None:
+        observed_mask = observed_mask & known
+        arrival = np.where(known, arrival, np.nan)
     n_obs = int(observed_mask.sum())
     a = np.where(np.isfinite(arrival), arrival, np.inf).ravel()
     n_burn = int(np.isfinite(a).sum())

@@ -508,14 +508,47 @@ def cmd_cek_citra(args, cfg):
 
 
 def cmd_ambil_landscape(args, cfg):
-    """Unduh landscape terbaru dari Drive (untuk simulasi di Actions atau di PC)."""
+    """Unduh landscape terbaru dari Drive (untuk simulasi di Actions atau di PC).
+    --tahun <tahun> (musim lama): landscape awal kemarau tahun itu dari Drive dasar/tahunan/<tahun> (dibuat workflow
+    Asal api musim lama), dengan bidang rekap SHP yang terbakar pada bulan sebelum --sebelum dijadikan fuel 99.
+    Bila belum ada, landscape terbaru yang dipakai. Hasil selalu di <out>/landscape_terbaru_10m.lcp."""
     from .drive import Drive
     d = Drive()
     root = cfg["drive"]["folder_id"]
-    fid = d.path(cfg["drive"]["landscape"] + "/terbaru", root)
     os.makedirs(args.out, exist_ok=True)
+    tujuan = os.path.join(args.out, "landscape_terbaru_10m.lcp")
+    if getattr(args, "tahun", None):
+        th = int(args.tahun)
+        f = d.find(f"landscape_awal_kemarau_{th}_10m.zip", d.path(f"{cfg['drive']['dasar']}/tahunan/{th}", root))
+        if f:
+            import shutil
+            from . import landscape as L
+            from .lcp import read_lcp, write_lcp
+            pz = os.path.join(args.out, f["name"])
+            d.download(f["id"], pz)
+            with zipfile.ZipFile(pz) as z:
+                for n in z.namelist():
+                    if n.lower().endswith((".lcp", ".prj")):
+                        with z.open(n) as src, open(tujuan[:-4] + n[-4:].lower(), "wb") as dst:
+                            shutil.copyfileobj(src, dst)
+            os.remove(pz)
+            info = dict(landscape=f"awal kemarau {th} (Sentinel-2 Juni-Juli)", file=f["name"])
+            if args.sebelum:
+                ls = read_lcp(tujuan)
+                b = L.bakar_bidang_sebelum(ls.layers["fuel"], ls.transform, int(cfg["aoi"]["epsg"]), _rel(args.bidang),
+                                           th, dt.date.fromisoformat(args.sebelum[:10]), int(cfg["mingguan"]["kode_terbakar"]))
+                if b["bidang"]:
+                    write_lcp(ls, tujuan)
+                info["terbakar_sebelumnya"] = b
+                print(f"bidang {th} terbakar sebelum bulan {args.sebelum[:7]}: {b['bidang']} bidang, {b['luas_ha']} ha -> fuel 99")
+            _tulis_json(os.path.join(args.out, "landscape_info.json"), info)
+            print(tujuan)
+            return
+        print(f"Landscape awal kemarau {th} belum ada di Drive; pakai landscape terbaru")
+    fid = d.path(cfg["drive"]["landscape"] + "/terbaru", root)
     d.sync_down(fid, args.out, ["landscape_terbaru_10m.lcp", "landscape_terbaru_10m.prj", "ringkasan.json"])
-    print(os.path.join(args.out, "landscape_terbaru_10m.lcp"))
+    _tulis_json(os.path.join(args.out, "landscape_info.json"), dict(landscape="terbaru (Drive landscape/terbaru)"))
+    print(tujuan)
 
 
 def cmd_ambil_dasar(args, cfg):
@@ -556,6 +589,139 @@ def cmd_unggah(args, cfg):
                     print("unggah", g); d.upload(p, fid)
         else:
             print("unggah", f); d.upload(f, fid)
+
+
+def _maska_geojson(path, shape, transform, epsg):
+    """Raster bool poligon GeoJSON WGS84 (mis. batas TN) di grid UTM."""
+    import shapely
+    from pyproj import Transformer
+    from rasterio.features import rasterize
+    from shapely.geometry import shape as _shape
+    to = Transformer.from_crs(4326, epsg, always_xy=True).transform
+    gs = [shapely.transform(_shape(f["geometry"]), lambda c: np.column_stack(to(c[:, 0], c[:, 1])))
+          for f in json.load(open(path, encoding="utf-8"))["features"] if f.get("geometry")]
+    if not gs:
+        return np.zeros(shape, bool)
+    return rasterize([(g, 1) for g in gs], out_shape=shape, transform=transform, fill=0, dtype="uint8").astype(bool)
+
+
+def cmd_dasar_tahun(args, cfg):
+    """Landscape awal kemarau tahun lain, untuk pemodelan terbalik dan maju per musim: kelas savana K1-K4 dari median
+    NDVI Sentinel-2 Juni-Juli tahun itu dengan batas kelas tetap ([mingguan] batas_ndvi); topografi, kanopi, dan
+    hutan/semak/non-bakar dari GeoTIFF dasar 2026. Piksel savana yang terbakar di dalam jendela citra (bulan dari rekap
+    SHP) hanya memakai citra sebelum bulan terbakarnya. Hasil: folder GeoTIFF dasar lengkap (--out) dan ringkasan
+    (--status). Dengan --drive, hasil yang sudah ada di Drive dipakai lagi dan hasil baru diunggah."""
+    import shutil
+    import rasterio
+    from . import landscape as L
+    th = int(args.tahun)
+    k = cfg["mingguan"]
+    names = cfg["dasar"]
+    args.out = args.out or f"kerja/dasar_{th}"
+    args.status = args.status if args.status is not None else f"docs/status/landscape_{th}.json"
+    os.makedirs(args.out, exist_ok=True)
+    for key in L.LAYER_KEYS:
+        if key == "fuel":
+            continue
+        src, dst = os.path.join(args.dasar, names[key]), os.path.join(args.out, names[key])
+        if not (os.path.exists(dst) and os.path.getsize(dst) == os.path.getsize(src)):
+            shutil.copy2(src, dst)
+    with rasterio.open(os.path.join(args.dasar, names["fuel"])) as d:
+        fuel0 = d.read(1).astype(np.int16)
+        prof, tr, crs = d.profile, d.transform, d.crs
+    p_fuel = os.path.join(args.out, names["fuel"])
+    p_ndvi = os.path.join(args.out, f"ndvi_junijuli_{th}_x10000.tif")
+    p_info = os.path.join(args.out, "dasar_tahun.json")
+    nama_drive = dict(fuel=f"fuel_model_{th}.tif", info=f"dasar_tahun_{th}.json", ndvi=os.path.basename(p_ndvi),
+                      lcp=f"landscape_awal_kemarau_{th}_10m.zip")
+    d_drive = fid = None
+    if args.drive:
+        from .drive import Drive
+        try:
+            d_drive = Drive()
+            fid = d_drive.path(f"{cfg['drive']['dasar']}/tahunan/{th}", cfg["drive"]["folder_id"])
+        except Exception as e:  # tanpa Drive tetap jalan
+            print("Drive tidak bisa dipakai:", e)
+            d_drive = None
+    if d_drive and not args.ulang:
+        fa, fb = d_drive.find(nama_drive["fuel"], fid), d_drive.find(nama_drive["info"], fid)
+        if fa and fb:
+            d_drive.download(fa["id"], p_fuel)
+            d_drive.download(fb["id"], p_info)
+            info = json.load(open(p_info, encoding="utf-8"))
+            if info.get("metode") == METODE_DASAR_TAHUN and info.get("batas_ndvi") == [round(float(x), 4) for x in k["batas_ndvi"]]:
+                print(f"Landscape {th} dari Drive ({nama_drive['fuel']}, dibuat {info.get('dibuat')})")
+                _tulis_json(args.status, info)
+                return
+            print("Landscape di Drive dibuat dengan metode/batas lain; hitung ulang.")
+    from . import sentinel2 as S2
+    mulai = dt.date(th, *map(int, args.dari.split("-")))
+    sampai = dt.date(th, *map(int, args.sampai.split("-")))
+    items = S2.search(cfg, sampai, 0, k["stac"], k.get("awan_maks", 70), start=mulai)
+    print(f"Sentinel-2 {mulai} s.d. {sampai}: {len(items)} citra (awan < {k.get('awan_maks', 70)}%)")
+    if not items:
+        sys.exit(f"Tidak ada citra Sentinel-2 {mulai} s.d. {sampai}.")
+    batas, info_pra = L.batas_prakebakaran(_rel(args.bidang), th, fuel0.shape, tr, int(cfg["aoi"]["epsg"]), mulai, sampai)
+    if info_pra["bidang"]:
+        print(f"{info_pra['bidang']} bidang terbakar di dalam jendela citra ({info_pra['luas_ha']} ha): hanya citra "
+              "sebelum bulan terbakarnya yang dipakai")
+    comp, used = S2.median_composite(cfg, items, k["stac"], slots=args.slot, batas_hari=batas, indeks=("ndvi",))
+    fuel, info = L.fuel_tahun(fuel0, comp["ndvi"], comp["n"], cfg)
+    pr = dict(prof)
+    pr.update(dtype="int16", count=1, compress="deflate")
+    with rasterio.open(p_fuel, "w", **pr) as o:
+        o.write(fuel, 1)
+    pr.update(nodata=-32768)
+    with rasterio.open(p_ndvi, "w", **pr) as o:
+        o.write(np.where(np.isfinite(comp["ndvi"]), np.round(comp["ndvi"] * 10000), -32768).astype(np.int16), 1)
+    tn = _maska_geojson(_rel(cfg["kawasan"].get("tn", "docs/data/batas_tn.geojson")), fuel0.shape, tr, int(cfg["aoi"]["epsg"]))
+    res = abs(tr.a)
+    ha = res * res / 1e4
+    ring = L.ringkas_fuel_tahun(fuel0, fuel, tn, res, comp["n"], info["pengamatan_min"])
+    tgl = sorted(f["properties"]["datetime"][:10] for f in items if f["id"] in set(used))
+    out = dict(tahun=th, metode=METODE_DASAR_TAHUN, dibuat=dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
+               jendela=[mulai.isoformat(), sampai.isoformat()], stac=k["stac"], awan_maks=k.get("awan_maks", 70),
+               citra=len(used), citra_tanggal=[tgl[0], tgl[-1]] if tgl else None, batas_ndvi=info["batas_ndvi"],
+               pengamatan_min=info["pengamatan_min"], savana_ha=round(info["piksel_savana"] * ha, 1),
+               dari_citra_ha=round(info["piksel_dari_citra"] * ha, 1), tetap_dasar_ha=round(info["piksel_tetap_dasar"] * ha, 1),
+               prakebakaran=info_pra, kawasan=ring,
+               keterangan=("Kelas savana K1-K4 (fuel 30-33) dari median NDVI Sentinel-2 L2A " + f"{mulai:%d %b}-{sampai:%d %b %Y}" +
+                           " dengan batas kelas tetap tahun survei; piksel dengan pengamatan cerah kurang dari minimum, dan "
+                           "piksel yang terbakar sebelum citra pertama jendela, tetap memakai kelas peta dasar 2026. "
+                           "Topografi, kanopi, hutan, semak, dan non-bakar dari peta dasar 2026."))
+    _tulis_json(p_info, out)
+    _tulis_json(args.status, out)
+    print(f"Landscape {th}: {out['dari_citra_ha']} ha savana dari citra, {out['tetap_dasar_ha']} ha tetap kelas dasar; "
+          f"K1-K4 di TN {ring['kelas_ha']} (dasar 2026 {ring['dasar_ha']})")
+    if d_drive:
+        from .lcp import write_lcp
+        lay, tr2, crs2 = L.load_base(args.out, cfg)
+        lcp = os.path.join(args.out, f"landscape_awal_kemarau_{th}_10m.lcp")
+        write_lcp(L.to_landscape(lay, tr2, crs2.to_wkt(), cfg, f"Tambora awal kemarau {th}"), lcp)
+        pz = os.path.join(args.out, nama_drive["lcp"])
+        with zipfile.ZipFile(pz, "w", zipfile.ZIP_DEFLATED) as z:
+            for f in (lcp, lcp[:-4] + ".prj"):
+                if os.path.exists(f):
+                    z.write(f, os.path.basename(f))
+                    os.remove(f)
+        for src, nama in ((p_fuel, nama_drive["fuel"]), (p_ndvi, nama_drive["ndvi"]), (pz, nama_drive["lcp"]),
+                          (p_info, nama_drive["info"])):
+            try:
+                print("unggah", nama)
+                d_drive.upload(src, fid, nama)
+            except Exception as e:  # unggah gagal tidak menggagalkan pemodelan
+                print("   gagal:", e)
+
+
+METODE_DASAR_TAHUN = "ndvi-median-junijuli-batas-tetap-v1"
+
+
+def _tulis_json(path, data):
+    if not path:
+        return
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
 
 
 def cmd_areal_terbakar(args, cfg):
@@ -744,18 +910,62 @@ def cmd_titik_panas(args, cfg):
     print("ditulis", args.simpan, len(pts), "titik")
 
 
+BBOX_FIRMS = "115.8,-9.2,119.4,-8.0"     # Sumbawa-Lombok: lintasan satelit dari seluruh wilayah, titik disaring ke AOI
+
+
+def _titik_musim(args, cfg, musim):
+    """Titik panas musim lama: arsip NASA FIRMS 1 Jan s.d. 31 Des (atau hari ini) di file titik_panas_<tahun>.geojson.
+    Diambil bila file belum ada atau --firms-ulang."""
+    from . import asal as A
+    from . import firms
+    if os.path.exists(args.titik) and not args.firms_ulang:
+        return
+    if args.tanpa_firms or not firms.key():
+        if not os.path.exists(args.titik):
+            sys.exit(f"Titik panas {musim} belum ada ({args.titik}) dan FIRMS_MAP_KEY kosong.")
+        return
+    mulai, sampai = dt.date(musim, 1, 1), min(dt.date(musim, 12, 31), dt.date.today())
+    info = {}
+    print(f"FIRMS {mulai} s.d. {sampai} (arsip standar + NRT) ...")
+    baru = A.ambil_firms(BBOX_FIRMS, mulai, sampai, info=info)
+    if not baru:
+        sys.exit(f"FIRMS tidak mengembalikan titik panas {musim}.")
+    aoi = _filter_aoi(baru, cfg)
+    pts = A.gabung([], aoi)
+    lin = A.lintasan(baru)
+    meta = dict(firms=dict(diperbarui=dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
+                           sejak=mulai.isoformat(), sampai=sampai.isoformat(), titik_wilayah=len(baru), titik_baru=len(pts),
+                           sumber=info.get("sumber")), musim=musim)
+    A.tulis_hotspot(pts, args.titik, lin, meta)
+    from collections import Counter
+    print(f"FIRMS {musim}: {len(baru)} titik di wilayah, {len(pts)} di sekitar AOI; per sensor "
+          f"{dict(Counter(p['sensor'] for p in pts))}; lintasan satelit {len(lin)}")
+
+
 def cmd_asal_api(args, cfg):
-    """Pemodelan terbalik: titik dan jam api mulai tiap kejadian dari titik panas + areal terbakar."""
+    """Pemodelan terbalik: titik dan jam api mulai tiap kejadian dari titik panas + areal terbakar.
+    --musim <tahun>: musim lama dari rekap SHP tahunan (bidang historis), titik panas arsip FIRMS tahun itu, dan
+    landscape awal kemarau tahun itu (`tambora dasar-tahun`); hasil di file tersendiri (asal_api_<tahun>)."""
     from . import asal as A
     from . import firms
     from .lcp import read_lcp
+    musim = int(args.musim) if args.musim else None
+    sfx = f"_{musim}" if musim else ""
+    args.titik = args.titik or f"data/titik_panas/titik_panas{sfx}.geojson"
+    args.status = args.status or f"docs/status/asal_api{sfx}.json"
+    args.keluaran = args.keluaran or f"docs/data/asal_api{sfx}"
+    args.kerja = args.kerja or f"kerja/asal{sfx}"
+    if musim:
+        _titik_musim(args, cfg, musim)
+    if not os.path.exists(args.titik):
+        sys.exit("Belum ada titik panas di " + args.titik)
     pts, lin, meta = A.baca_hotspot(args.titik)
     if not pts:
         sys.exit("Belum ada titik panas di " + args.titik)
-    if not args.tanpa_firms and firms.key():
+    if not musim and not args.tanpa_firms and firms.key():
         sejak = dt.date.fromisoformat(args.firms_sejak) if args.firms_sejak else max(p["t"] for p in pts).date() - dt.timedelta(days=3)
         try:
-            baru = A.ambil_firms("115.8,-9.2,119.4,-8.0", sejak, dt.date.today())
+            baru = A.ambil_firms(BBOX_FIRMS, sejak, dt.date.today())
             n0 = len(pts)
             pts = A.gabung(pts, _filter_aoi(baru, cfg))
             lin = A.gabung_lintasan(lin, A.lintasan(baru))
@@ -765,20 +975,38 @@ def cmd_asal_api(args, cfg):
             A.tulis_hotspot(pts, args.titik, lin, meta)
         except Exception as e:  # tanpa FIRMS tetap jalan dengan data yang ada
             print("FIRMS gagal, pakai titik panas yang ada:", e)
+    dasar_th = None
     if args.lcp:
         ls10 = read_lcp(args.lcp)
+        label_ls = os.path.basename(args.lcp)
     else:
         from . import landscape as L
         lay, tr, crs = L.load_base(args.dasar, cfg)
         ls10 = L.to_landscape(lay, tr, crs.to_wkt(), cfg, "Tambora dasar")
+        pj = os.path.join(args.dasar, "dasar_tahun.json")
+        dasar_th = json.load(open(pj, encoding="utf-8")) if os.path.exists(pj) else None
+        if dasar_th:
+            j0, j1 = dasar_th.get("jendela") or ["?", "?"]
+            label_ls = (f"GeoTIFF awal kemarau {dasar_th.get('tahun')}: savana K1-K4 dari median NDVI Sentinel-2 {j0} s.d. "
+                        f"{j1} ({dasar_th.get('citra')} citra, batas kelas tetap); topografi, kanopi, dan hutan dari dasar 2026")
+        else:
+            label_ls = "GeoTIFF dasar awal kemarau 2026 (Drive/dasar)"
+            if musim:
+                label_ls += f"; landscape {musim} tidak tersedia, jadi peta bahan bakar 2026 yang dipakai"
+                print("PERINGATAN:", label_ls)
     grid = A.Grid(cfg, 3 * ls10.res)
     tn = A.raster_poligon(_rel(cfg["kawasan"].get("tn", "docs/data/batas_tn.geojson")), grid)
     bidang = _rel(args.bidang_areal) if args.bidang_areal else None
-    burn, binfo, satuan = A.areal_terbakar(grid, _rel(args.delineasi), tn, args.bekas_s2, bidang=bidang)
+    if musim:   # musim lama: hanya bidang rekap SHP tahun itu, tanpa delineasi gabungan/bekas Sentinel-2 musim berjalan
+        burn, binfo, satuan = A.areal_terbakar(grid, None, tn, None, bidang=bidang, musim=musim)
+    else:
+        burn, binfo, satuan = A.areal_terbakar(grid, _rel(args.delineasi), tn, args.bekas_s2, bidang=bidang)
+    if musim and not binfo.get("bidang"):
+        sys.exit(f"Tidak ada bidang areal terbakar {musim} di {args.bidang_areal}")
     t_min = min(p["t"] for p in pts).date() - dt.timedelta(days=6)
     t_max = min(max(p["t"] for p in pts).date() + dt.timedelta(days=2), dt.date.today())
-    cuaca = A.CuacaUji() if args.cuaca_uji else A.Cuaca(os.path.join(args.kerja, "cuaca"), t_min, t_max,
-                                                          cfg["simulasi"]["zona"], cfg["simulasi"]["model_cuaca"])
+    cuaca = A.CuacaUji(mulai=t_min, sampai=t_max) if args.cuaca_uji else A.Cuaca(
+        os.path.join(args.kerja, "cuaca"), t_min, t_max, cfg["simulasi"]["zona"], cfg["simulasi"]["model_cuaca"])
     fmd, fms = _rel(cfg["kalibrasi"]["fmd"]), _rel(cfg["kalibrasi"]["fms"])
     # ros_adjust_uji (bila ada) hanya dipakai pemodelan terbalik untuk menguji koreksi baru sebelum dipasang ke simulasi
     ra_sim = {int(k): float(v) for k, v in cfg["kalibrasi"].get("ros_adjust", {}).items()}
@@ -788,6 +1016,10 @@ def cmd_asal_api(args, cfg):
         print("ros_adjust uji (pemodelan terbalik saja):", ra, "| simulasi:", ra_sim)
     ctx = A.Konteks(cfg, ls10, fmd, fms, ra, pts, lin, burn, tn, cuaca, root=ROOT)
     ctx.satuan = satuan
+    if musim:
+        # rekap SHP musim lama hanya lengkap di dalam kawasan: di luar kawasan (selain bidang SHP) status terbakar
+        # tidak diketahui, jadi tidak dihitung dalam skor bentuk (Sørensen)
+        ctx.tahu = tn | burn
     zona = args.zona_luar_tn if args.zona_luar_tn is not None else cfg["kawasan"].get("zona_luar_tn_m")
     evs, info = A.siapkan(ctx, min_ha=args.min_ha, zona_m=None if zona is None or zona < 0 else zona)
     n_pem = A.tandai_pemadaman(ctx, evs, cfg.get("pemadaman", []))
@@ -804,12 +1036,28 @@ def cmd_asal_api(args, cfg):
              areal_terbakar=dict(binfo, file=os.path.relpath(_rel(args.delineasi), ROOT),
                                  file_bidang=os.path.relpath(bidang, ROOT) if bidang and os.path.exists(bidang) else None,
                                  s2=os.path.basename(args.bekas_s2) if args.bekas_s2 else None),
-             cuaca="uji (buatan)" if args.cuaca_uji else "Open-Meteo ERA5 / ERA5-Land (arsip), prakiraan untuk 6 hari terakhir",
-             landscape=os.path.basename(args.lcp) if args.lcp else "GeoTIFF dasar awal kemarau (Drive/dasar)",
-             fmd=cfg["kalibrasi"]["fmd"], fms=cfg["kalibrasi"]["fms"], ros_adjust={str(k): v for k, v in ra.items()})
+             cuaca="uji (buatan)" if args.cuaca_uji else ("Open-Meteo ERA5 / ERA5-Land (arsip)" if musim else
+                                                          "Open-Meteo ERA5 / ERA5-Land (arsip), prakiraan untuk 6 hari terakhir"),
+             landscape=label_ls, landscape_tahun=(dasar_th or {}).get("tahun"),
+             fmd=cfg["kalibrasi"]["fmd"], fms=cfg["kalibrasi"]["fms"], ros_adjust={str(k): v for k, v in ra.items()},
+             musim=musim or int(max(p["t"] for p in pts).year), musim_berjalan=not musim)
+    if musim:
+        m["areal_terbakar"].update(file=None, sumber=f"rekap SHP tahunan {musim} (data/delineasi_tahunan)",
+                                   catatan="di luar kawasan TN hanya bidang SHP; sel lain di luar kawasan tidak diketahui "
+                                           "dan tidak dihitung dalam skor bentuk")
     if uji:
         m.update(ros_adjust_uji=True, ros_adjust_simulasi={str(k): v for k, v in ra_sim.items()})
     A.tulis_hasil(ctx, evs, info, hasil, gagal, args.status, args.keluaran, meta=m)
+
+
+def cmd_asal_api_musim(args, cfg):
+    """Ringkasan Asal Api per musim (asal_api.json + asal_api_<tahun>.json) dan kalibrasi gabungan lintas musim."""
+    from . import asal as A
+    ra = {str(int(k)): float(v) for k, v in cfg["kalibrasi"].get("ros_adjust", {}).items()}
+    d = A.indeks_musim(ROOT, ra)
+    _tulis_json(_rel(args.out) if not os.path.isabs(args.out) else args.out, d)
+    print(f"{args.out}: musim {[m['musim'] for m in d['musim']]}; kalibrasi gabungan "
+          f"{json.dumps({k: v for k, v in (d.get('gabungan') or {}).items() if k in ('n', 'global_faktor', 'saran_ros_adjust')})}")
 
 
 def cmd_drive_auth(args, cfg):
@@ -903,6 +1151,9 @@ def main(argv=None):
 
     q = sp.add_parser("ambil-landscape", help="unduh landscape terbaru dari Drive")
     q.add_argument("--out", default="kerja/terbaru")
+    q.add_argument("--tahun", type=int, help="musim lama: landscape awal kemarau tahun ini (Drive dasar/tahunan/<tahun>)")
+    q.add_argument("--sebelum", help="dengan --tahun: bidang tahun itu yang terbakar pada bulan sebelum tanggal ini = fuel 99")
+    q.add_argument("--bidang", default="docs/data/areal_terbakar_bidang.geojson")
     q.set_defaults(f=cmd_ambil_landscape)
 
     q = sp.add_parser("ambil-dasar", help="unduh GeoTIFF dasar (dan bekas terbakar Sentinel-2) dari Drive")
@@ -951,16 +1202,19 @@ def main(argv=None):
     q.set_defaults(f=cmd_titik_panas)
 
     q = sp.add_parser("asal-api", help="pemodelan terbalik: titik dan jam api mulai tiap kejadian")
-    q.add_argument("--titik", default="data/titik_panas/titik_panas.geojson", help="penyimpanan titik panas")
+    q.add_argument("--musim", type=int, help="musim lama (tahun), mis. 2023: bidang rekap SHP tahun itu, titik panas arsip "
+                   "FIRMS, landscape `dasar-tahun`; hasil di asal_api_<tahun>")
+    q.add_argument("--titik", help="penyimpanan titik panas (bawaan data/titik_panas/titik_panas[_<tahun>].geojson)")
+    q.add_argument("--firms-ulang", action="store_true", help="--musim: ambil ulang titik panas FIRMS walau file sudah ada")
     q.add_argument("--dasar", default="kerja/dasar", help="folder GeoTIFF dasar (landscape awal musim)")
     q.add_argument("--lcp", help="atau landscape .lcp 10 m awal musim (tanpa bekas terbakar)")
     q.add_argument("--delineasi", default="docs/data/areal_terbakar.geojson")
     q.add_argument("--bidang-areal", default="docs/data/areal_terbakar_bidang.geojson",
                    help="bidang delineasi apa adanya (dari `tambora areal-terbakar`); kosong = pakai delineasi gabungan")
     q.add_argument("--bekas-s2", help="bekas_terbakar_musim.tif (Sentinel-2) untuk areal di luar kawasan TN")
-    q.add_argument("--status", default="docs/status/asal_api.json")
-    q.add_argument("--keluaran", default="docs/data/asal_api")
-    q.add_argument("--kerja", default="kerja/asal")
+    q.add_argument("--status", help="bawaan docs/status/asal_api[_<tahun>].json")
+    q.add_argument("--keluaran", help="bawaan docs/data/asal_api[_<tahun>]")
+    q.add_argument("--kerja", help="bawaan kerja/asal[_<tahun>]")
     q.add_argument("--proses", type=int, default=max(1, min(4, os.cpu_count() or 1)))
     q.add_argument("--min-ha", type=float, default=1.0, help="luas areal terbakar minimal per kejadian")
     q.add_argument("--zona-luar-tn", type=float, help="kejadian di luar TN hanya dihitung bila <= meter ini dari batas TN "
@@ -971,6 +1225,23 @@ def main(argv=None):
     q.add_argument("--firms-sejak", help="tanggal awal pengambilan FIRMS (bawaan: 3 hari sebelum titik terakhir)")
     q.add_argument("--cuaca-uji", action="store_true", help="uji tanpa jaringan: cuaca buatan")
     q.set_defaults(f=cmd_asal_api)
+
+    q = sp.add_parser("asal-api-musim", help="ringkasan Asal Api semua musim + kalibrasi gabungan (docs/status/asal_api_musim.json)")
+    q.add_argument("--out", default="docs/status/asal_api_musim.json")
+    q.set_defaults(f=cmd_asal_api_musim)
+
+    q = sp.add_parser("dasar-tahun", help="landscape awal kemarau tahun lain (Sentinel-2 Juni-Juli, batas kelas K1-K4 tetap)")
+    q.add_argument("--tahun", type=int, required=True)
+    q.add_argument("--dasar", default="kerja/dasar", help="GeoTIFF dasar 2026 (dari `ambil-dasar`)")
+    q.add_argument("--out", help="folder hasil (bawaan kerja/dasar_<tahun>)")
+    q.add_argument("--status", help="ringkasan (bawaan docs/status/landscape_<tahun>.json; kosong = tidak ditulis)")
+    q.add_argument("--bidang", default="docs/data/areal_terbakar_bidang.geojson", help="bidang areal terbakar (bulan terbakar)")
+    q.add_argument("--dari", default="06-01", help="awal jendela citra (BB-HH)")
+    q.add_argument("--sampai", default="07-31", help="akhir jendela citra (BB-HH)")
+    q.add_argument("--slot", type=int, default=12, help="maks. pengamatan cerah per piksel untuk median")
+    q.add_argument("--drive", action="store_true", help="pakai hasil di Drive dasar/tahunan/<tahun> bila ada; unggah hasil baru")
+    q.add_argument("--ulang", action="store_true", help="hitung ulang walau sudah ada di Drive")
+    q.set_defaults(f=cmd_dasar_tahun)
 
     q = sp.add_parser("drive-auth", help="sekali saja: dapatkan refresh token Google Drive")
     q.add_argument("--client-id", required=True), q.add_argument("--client-secret", required=True)

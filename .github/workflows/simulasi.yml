@@ -70,12 +70,23 @@ jobs:
       - run: pip install -e ".[serviceaccount]"
       - name: Ambil landscape
         id: ls
+        env:
+          MULAI: ${{ inputs.mulai }}
         run: |
           if [ "${{ inputs.landscape }}" = "drive" ]; then
-            python -m tamborafire ambil-landscape --out kerja/terbaru
+            # kejadian musim lama (tahun mulai < tahun ini): landscape awal kemarau tahun itu dari Drive
+            # dasar/tahunan/<tahun> (workflow Asal api musim lama) dengan bidang yang terbakar bulan-bulan sebelumnya = 99
+            TH="${MULAI:0:4}"
+            if [[ "$TH" =~ ^20[0-9]{2}$ ]] && [ "$TH" -lt "$(TZ=Asia/Makassar date +%Y)" ]; then
+              python -m tamborafire ambil-landscape --out kerja/terbaru --tahun "$TH" --sebelum "${MULAI:0:10}"
+            else
+              python -m tamborafire ambil-landscape --out kerja/terbaru
+            fi
             echo "lcp=kerja/terbaru/landscape_terbaru_10m.lcp" >> "$GITHUB_OUTPUT"
+            python -c "import json; print('LS_INFO=' + json.load(open('kerja/terbaru/landscape_info.json')).get('landscape', ''))" >> "$GITHUB_ENV" || true
           else
             echo "lcp=contoh/piong_9sep/landscape_prakebakaran_9sep_30m.lcp" >> "$GITHUB_OUTPUT"
+            echo "LS_INFO=contoh Piong 9 Sep 2026 (30 m)" >> "$GITHUB_ENV"
           fi
       - name: Ambil .wxs dari halaman peta (jika diunggah)
         if: inputs.mode == 'farsite' && inputs.id != '' && env.GDRIVE_TOKEN_URL != ''
@@ -144,6 +155,8 @@ jobs:
           d = json.load(open(os.path.join(out, "web.json")))
           d["run"] = e["RUN_URL"]
           d["wxs"] = bool(e.get("WXS"))
+          if e.get("LS_INFO"):
+              d["landscape"] = e["LS_INFO"]
           d["masukan"] = {k: e["IN_" + k.upper()] for k in ("mode", "titik", "mulai", "lama", "angin", "tajuk", "ls", "res")}
           d["masukan"]["mulai"] = e.get("MULAI_PAKAI") or d["masukan"]["mulai"]
           open(os.path.join(out, "catatan.md"), "w").write("```json\n" + json.dumps(d, default=str) + "\n```\n")

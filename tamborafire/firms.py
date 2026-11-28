@@ -13,12 +13,59 @@ import os
 import numpy as np
 
 API = "https://firms.modaps.eosdis.nasa.gov/api/area/csv/{key}/{src}/{bbox}/{days}/{date}"
+TERSEDIA = "https://firms.modaps.eosdis.nasa.gov/api/data_availability/csv/{key}/ALL"
 SUMBER = ["VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT", "MODIS_NRT",
           "VIIRS_SNPP_SP", "VIIRS_NOAA20_SP", "MODIS_SP"]
+# per sensor: arsip standar (SP, diproses ulang) lalu near real-time (NRT) untuk tanggal yang belum masuk arsip
+SENSOR_SUMBER = {"SNPP": ("VIIRS_SNPP_SP", "VIIRS_SNPP_NRT"), "NOAA20": ("VIIRS_NOAA20_SP", "VIIRS_NOAA20_NRT"),
+                 "NOAA21": ("VIIRS_NOAA21_SP", "VIIRS_NOAA21_NRT"), "MODIS": ("MODIS_SP", "MODIS_NRT")}
 
 
 def key():
     return os.environ.get("FIRMS_MAP_KEY", "").strip()
+
+
+def ketersediaan(timeout=60):
+    """Rentang tanggal data tiap sumber FIRMS {data_id: (tanggal_awal, tanggal_akhir)}; {} bila gagal."""
+    import requests
+    k = key()
+    if not k:
+        return {}
+    try:
+        r = requests.get(TERSEDIA.format(key=k), timeout=timeout)
+        r.raise_for_status()
+        return baca_ketersediaan(r.text)
+    except Exception:
+        return {}
+
+
+def baca_ketersediaan(txt):
+    out = {}
+    for row in csv.DictReader(io.StringIO(str(txt).strip())):
+        try:
+            out[row["data_id"].strip()] = (dt.date.fromisoformat(row["min_date"].strip()[:10]),
+                                           dt.date.fromisoformat(row["max_date"].strip()[:10]))
+        except (KeyError, ValueError, AttributeError):
+            continue
+    return out
+
+
+def rencana(mulai: dt.date, sampai: dt.date, tersedia):
+    """[(sumber, dari, sampai)] untuk rentang [mulai, sampai] tanpa tumpang tindih per sensor: arsip standar (SP)
+    selama tersedia, NRT hanya untuk tanggal sesudah akhir arsip. Deteksi yang sama tidak terambil dua kali."""
+    out = []
+    for sp, nrt in SENSOR_SUMBER.values():
+        d0 = mulai
+        if sp in tersedia:
+            a, b = max(tersedia[sp][0], mulai), min(tersedia[sp][1], sampai)
+            if a <= b:
+                out.append((sp, a, b))
+                d0 = max(d0, b + dt.timedelta(days=1))
+        if nrt in tersedia:
+            a, b = max(tersedia[nrt][0], d0), min(tersedia[nrt][1], sampai)
+            if a <= b:
+                out.append((nrt, a, b))
+    return out
 
 
 def bbox_lonlat(cfg, pad_m=2000):
