@@ -1,6 +1,6 @@
 {
  "versi": 2,
- "dibuat": "2026-11-28T15:31:58+00:00",
+ "dibuat": "2026-11-30T03:42:36+00:00",
  "zona": "WITA",
  "metode": {
   "nama": "inversi FARSITE mundur-maju (backward/forward travel-time inversion)",
@@ -46,13 +46,13 @@
     }
    ],
    "firms": {
-    "diperbarui": "2026-11-28T15:23:24+00:00",
-    "sejak": "2026-11-24",
+    "diperbarui": "2026-11-30T03:42:30+00:00",
+    "sejak": "2026-11-25",
     "titik_baru": 1
    },
    "rentang_wita": [
     "2026-01-05 13:37",
-    "2026-11-28 13:33"
+    "2026-11-29 01:19"
    ]
   },
   "areal_terbakar": {
@@ -65,7 +65,8 @@
    "s2": "bekas_terbakar_musim.tif"
   },
   "cuaca": "Open-Meteo ERA5 / ERA5-Land (arsip), prakiraan untuk 6 hari terakhir",
-  "landscape": "GeoTIFF dasar awal kemarau (Drive/dasar)",
+  "landscape": "GeoTIFF dasar awal kemarau 2026 (Drive/dasar)",
+  "landscape_tahun": null,
   "fmd": "kalibrasi/tambora_savana_cepat20.fmd",
   "fms": "kalibrasi/tambora_latihan.fms",
   "ros_adjust": {
@@ -75,10 +76,12 @@
    "161": 5.59,
    "186": 1.79
   },
-  "titik_aoi": 3450,
-  "titik_dipakai": 3441,
+  "musim": 2026,
+  "musim_berjalan": true,
+  "titik_aoi": 3451,
+  "titik_dipakai": 3442,
   "titik_rendah_dibuang": 9,
-  "kejadian": 630,
+  "kejadian": 631,
   "areal_tanpa_titik_panas_ha": 211.7,
   "poligon_tanpa_titik_panas": [
    {
@@ -158,8 +161,8 @@
   "bidang_cocok_shp": 77,
   "bidang_beda_shp": 29,
   "zona_luar_tn_m": 1500.0,
-  "titik_zona": 2311,
-  "kejadian_zona": 275,
+  "titik_zona": 2312,
+  "kejadian_zona": 276,
   "kejadian_luar_zona": 355,
   "kejadian_luar_zona_ha": 9634.1,
   "kejadian_pemadaman": 1
@@ -260,7 +263,7 @@
   ],
   "deteksi_semua": [
    131,
-   627,
+   628,
    175,
    9,
    2,
@@ -289,31 +292,31 @@
   "n": 15,
   "cukup": true,
   "global_faktor": 0.888,
-  "global_p05": 0.817,
-  "global_p95": 0.998,
+  "global_p05": 0.806,
+  "global_p95": 0.994,
   "kelas": {
    "30": {
     "faktor": 0.894,
-    "p05": 0.821,
-    "p95": 0.998,
+    "p05": 0.823,
+    "p95": 0.995,
     "n_efektif": 0.02
    },
    "31": {
     "faktor": 0.938,
-    "p05": 0.666,
-    "p95": 1.215,
+    "p05": 0.672,
+    "p95": 1.217,
     "n_efektif": 4.85
    },
    "32": {
     "faktor": 0.753,
-    "p05": 0.621,
-    "p95": 1.056,
+    "p05": 0.61,
+    "p95": 1.043,
     "n_efektif": 5.57
    },
    "33": {
     "faktor": 0.864,
-    "p05": 0.756,
-    "p95": 1.021,
+    "p05": 0.757,
+    "p95": 1.015,
     "n_efektif": 0.65
    },
    "lain": {
@@ -497,20 +500,6 @@
     "sorensen": 0.556
    },
    {
-    "id": "K20261019-1325-b",
-    "k": 0.71,
-    "k_p05": 0.5,
-    "k_p95": 2.0,
-    "komposisi": {
-     "30": 0.0,
-     "31": 0.5039,
-     "32": 0.3794,
-     "33": 0.029,
-     "lain": 0.0877
-    },
-    "sorensen": 0.421
-   },
-   {
     "id": "K20261018-1346",
     "k": 1.41,
     "k_p05": 0.71,
@@ -523,6 +512,20 @@
      "lain": 0.1786
     },
     "sorensen": 0.371
+   },
+   {
+    "id": "K20261019-1325-b",
+    "k": 0.71,
+    "k_p05": 0.5,
+    "k_p95": 2.0,
+    "komposisi": {
+     "30": 0.0,
+     "31": 0.5039,
+     "32": 0.3794,
+     "33": 0.029,
+     "lain": 0.0877
+    },
+    "sorensen": 0.421
    },
    {
     "id": "K20261108-0113",
