@@ -1,5 +1,5 @@
 {
- "dibuat": "2026-12-03T21:48:15+00:00",
+ "dibuat": "2026-12-04T11:16:27+00:00",
  "ros_adjust_sekarang": {
   "31": 0.77,
   "32": 0.365,
@@ -661,7 +661,7 @@
    "berjalan": true,
    "status": "status/asal_api.json",
    "keluaran": "data/asal_api",
-   "dibuat": "2026-12-03T21:48:12+00:00",
+   "dibuat": "2026-12-04T11:16:25+00:00",
    "ringkasan": {
     "dianalisis": 202,
     "berhasil": 202,
