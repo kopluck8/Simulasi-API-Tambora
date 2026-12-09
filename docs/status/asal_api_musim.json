@@ -1,5 +1,5 @@
 {
- "dibuat": "2026-12-08T07:53:01+00:00",
+ "dibuat": "2026-12-09T07:09:01+00:00",
  "ros_adjust_sekarang": {
   "31": 0.77,
   "32": 0.365,
@@ -661,7 +661,7 @@
    "berjalan": true,
    "status": "status/asal_api.json",
    "keluaran": "data/asal_api",
-   "dibuat": "2026-12-08T07:52:59+00:00",
+   "dibuat": "2026-12-09T07:08:59+00:00",
    "ringkasan": {
     "dianalisis": 203,
     "berhasil": 203,
@@ -680,9 +680,9 @@
    "titik_panas": {
     "rentang": [
      "2026-01-05 13:37",
-     "2026-12-08 12:48"
+     "2026-12-08 13:46"
     ],
-    "aoi": 3464,
+    "aoi": 3466,
     "sumber": [
      "SiPongi",
      "NASA FIRMS"
@@ -835,7 +835,7 @@
      0,
      0,
      97,
-     937,
+     939,
      426,
      48,
      14,
