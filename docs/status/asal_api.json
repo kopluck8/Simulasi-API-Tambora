@@ -1,6 +1,6 @@
 {
  "versi": 2,
- "dibuat": "2026-12-09T07:08:59+00:00",
+ "dibuat": "2026-12-10T10:49:15+00:00",
  "zona": "WITA",
  "metode": {
   "nama": "inversi FARSITE mundur-maju (backward/forward travel-time inversion)",
@@ -46,13 +46,13 @@
     }
    ],
    "firms": {
-    "diperbarui": "2026-12-09T07:08:53+00:00",
+    "diperbarui": "2026-12-10T10:49:08+00:00",
     "sejak": "2026-12-05",
-    "titik_baru": 2
+    "titik_baru": 1
    },
    "rentang_wita": [
     "2026-01-05 13:37",
-    "2026-12-08 13:46"
+    "2026-12-10 13:50"
    ]
   },
   "areal_terbakar": {
@@ -78,10 +78,10 @@
   },
   "musim": 2026,
   "musim_berjalan": true,
-  "titik_aoi": 3466,
-  "titik_dipakai": 3457,
+  "titik_aoi": 3467,
+  "titik_dipakai": 3458,
   "titik_rendah_dibuang": 9,
-  "kejadian": 637,
+  "kejadian": 638,
   "areal_tanpa_titik_panas_ha": 211.7,
   "poligon_tanpa_titik_panas": [
    {
@@ -163,7 +163,7 @@
   "zona_luar_tn_m": 1500.0,
   "titik_zona": 2326,
   "kejadian_zona": 282,
-  "kejadian_luar_zona": 355,
+  "kejadian_luar_zona": 356,
   "kejadian_luar_zona_ha": 9752.0,
   "kejadian_pemadaman": 1
  },
