@@ -2,15 +2,15 @@
  "mode": "dasar",
  "metode": "dnbr-median-bergulir-v5",
  "hotspot": true,
- "piksel_cerah_persen": 21.0,
+ "piksel_cerah_persen": 29.4,
  "koreksi_musiman_dnbr": {
-  "rumput": -0.0331,
-  "hutan/semak": -0.01
+  "rumput": -0.0607,
+  "hutan/semak": -0.0147
  },
  "kandidat_baru_ha": 0.0,
  "kandidat_gugur_ha": 0.0,
  "kandidat_menunggu_ha": 0.0,
- "tanpa_hotspot_diabaikan_ha": 183.2,
+ "tanpa_hotspot_diabaikan_ha": 519.4,
  "bekas_terbakar_baru_ha": 0.0,
  "bekas_terbakar_musim_ha": 28712.6,
  "baru_per_kelompok_ha": {
@@ -35,18 +35,22 @@
   "161": 20096.0,
   "186": 47631.5
  },
- "baru_sejak": "2026-12-10",
- "tanggal": "2026-12-19",
+ "baru_sejak": "2026-12-19",
+ "tanggal": "2026-12-24",
  "citra": [
   "S2C_MSIL2A_20261209T022321_R103_T50MPS_20261209T054409",
   "S2C_MSIL2A_20261209T022321_R103_T50MNS_20261209T054409",
   "S2C_MSIL2A_20261209T022321_R103_T50LPR_20261209T054409",
   "S2C_MSIL2A_20261209T022321_R103_T50LNR_20261209T054409",
   "S2C_MSIL2A_20261219T022331_R103_T50MNS_20261219T054908",
-  "S2C_MSIL2A_20261219T022331_R103_T50LPR_20261219T054908"
+  "S2C_MSIL2A_20261219T022331_R103_T50LPR_20261219T054908",
+  "S2B_MSIL2A_20261224T022329_R103_T50MPS_20261224T050439",
+  "S2B_MSIL2A_20261224T022329_R103_T50MNS_20261224T050439",
+  "S2B_MSIL2A_20261224T022329_R103_T50LPR_20261224T050439",
+  "S2B_MSIL2A_20261224T022329_R103_T50LNR_20261224T050439"
  ],
  "awal_musim": "2026-06-01",
- "lcp": "tambora_20261219_10m.lcp",
+ "lcp": "tambora_20261224_10m.lcp",
  "jendela": [
   {
    "jendela": "2026-06-01/2026-06-22",
@@ -166,23 +170,23 @@
    "validasi_9sep_persen": 85.2
   },
   {
-   "jendela": "2026-12-07/2026-12-19",
-   "citra": 6,
+   "jendela": "2026-12-07/2026-12-24",
+   "citra": 10,
    "baru_ha": 1.8,
    "koreksi": {
-    "rumput": -0.0331,
-    "hutan/semak": -0.01
+    "rumput": -0.0607,
+    "hutan/semak": -0.0147
    },
    "kandidat_baru_ha": 0.0,
    "kandidat_gugur_ha": 0.0,
-   "tanpa_hotspot_diabaikan_ha": 183.2,
+   "tanpa_hotspot_diabaikan_ha": 519.4,
    "validasi_9sep_persen": 85.2
   }
  ],
  "skema": "jendela-tetap",
  "status_jendela": "2026-12-07",
  "jadwal": "tiap ada citra Sentinel-2 baru (dicek 2x sehari)",
- "citra_terakhir": "2026-12-19T02:23:31.025000Z",
+ "citra_terakhir": "2026-12-24T02:23:29.024000Z",
  "kawasan": {
   "resort": [
    {
