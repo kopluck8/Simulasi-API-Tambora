@@ -1,6 +1,6 @@
 {
  "versi": 2,
- "dibuat": "2026-12-27T01:55:02+00:00",
+ "dibuat": "2026-12-28T02:23:11+00:00",
  "zona": "WITA",
  "metode": {
   "nama": "inversi FARSITE mundur-maju (backward/forward travel-time inversion)",
@@ -46,7 +46,7 @@
     }
    ],
    "firms": {
-    "diperbarui": "2026-12-27T01:54:53+00:00",
+    "diperbarui": "2026-12-28T02:23:06+00:00",
     "sejak": "2026-12-07",
     "titik_baru": 0
    },
